@@ -7,6 +7,8 @@ export interface MediaAdapter {
   seek(t: number): void;
   /** Posisi saat ini, detik. */
   time(): number;
+  /** Panjang media, detik (0 bila belum diketahui). */
+  duration(): number;
   setRate(rate: number): void;
   destroy(): void;
 }

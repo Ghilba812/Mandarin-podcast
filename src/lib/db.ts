@@ -1,18 +1,20 @@
 import { openDB, type DBSchema, type IDBPDatabase } from 'idb';
 import type { Lesson, Progress } from './types';
+import type { VocabItem } from './vocab';
 import { today } from './text';
 
 interface TehSoreDB extends DBSchema {
   lessons: { key: string; value: Lesson };
   media: { key: string; value: Blob };
   progress: { key: string; value: Progress };
+  vocab: { key: string; value: VocabItem };
 }
 
 let dbp: Promise<IDBPDatabase<TehSoreDB>> | null = null;
 function db() {
-  dbp ??= openDB<TehSoreDB>('tehsore-player', 1, {
+  dbp ??= openDB<TehSoreDB>('tehsore-player', 2, {
     upgrade(d) {
-      for (const name of ['lessons', 'media', 'progress'] as const) {
+      for (const name of ['lessons', 'media', 'progress', 'vocab'] as const) {
         if (!d.objectStoreNames.contains(name)) d.createObjectStore(name);
       }
     },
@@ -38,14 +40,23 @@ export async function getProgress(id: string): Promise<Progress> {
 }
 export const putProgress = async (id: string, p: Progress) => (await db()).put('progress', p, id);
 
+/** Bank kata, terbaru dulu. */
+export async function listVocab(): Promise<VocabItem[]> {
+  const all = await (await db()).getAll('vocab');
+  return all.sort((a, b) => b.added - a.added);
+}
+export const putVocab = async (v: VocabItem) => (await db()).put('vocab', v, v.hz);
+export const deleteVocab = async (hz: string) => (await db()).delete('vocab', hz);
+
 export interface Backup {
   kind: 'tehsore-backup';
   date: string;
   lessons: Lesson[];
   progress: Record<string, Progress>;
+  vocab?: VocabItem[];
 }
 
-/** Semua pelajaran + progres (tanpa file media). */
+/** Semua pelajaran + progres + bank kata (tanpa file media). */
 export async function exportBackup(): Promise<Backup> {
   const d = await db();
   const lessons = await d.getAll('lessons');
@@ -55,7 +66,8 @@ export async function exportBackup(): Promise<Backup> {
     const p = await d.get('progress', k);
     if (p) progress[k] = p;
   }
-  return { kind: 'tehsore-backup', date: today(), lessons, progress };
+  const vocab = await d.getAll('vocab');
+  return { kind: 'tehsore-backup', date: today(), lessons, progress, vocab };
 }
 
 export async function importBackup(b: Backup): Promise<number> {
@@ -67,6 +79,7 @@ export async function importBackup(b: Backup): Promise<number> {
     n++;
   }
   for (const [k, v] of Object.entries(b.progress ?? {})) await d.put('progress', v, k);
+  for (const v of b.vocab ?? []) if (v?.hz) await d.put('vocab', v, v.hz);
   return n;
 }
 

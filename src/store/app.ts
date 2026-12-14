@@ -1,5 +1,7 @@
 import { create } from 'zustand';
-import type { Lesson, Progress, Word } from '@/lib/types';
+import type { Lesson, Progress, SourceType, Word } from '@/lib/types';
+import { makeVocab, review, type VocabItem } from '@/lib/vocab';
+import { today, youtubeId } from '@/lib/text';
 import type { GradeResult } from '@/lib/grade';
 import { BUILTIN_LESSONS } from '@/lib/lesson/builtin';
 import {
@@ -13,9 +15,16 @@ import {
 import * as store from '@/lib/db';
 import { getSettings } from './settings';
 
-export interface WordPopover {
+/** Kata yang diklik (panel kata). */
+export interface WordPick {
   word: Word;
-  rect: { left: number; top: number; bottom: number; width: number };
+  /** Indeks kalimat asal. */
+  line: number;
+}
+
+export interface Toast {
+  text: string;
+  id: number;
 }
 
 interface AppState {
@@ -29,7 +38,17 @@ interface AppState {
   checked: boolean;
   feedback: GradeResult | null;
   hint: number;
-  popover: WordPopover | null;
+  picked: WordPick | null;
+  /** Sumber suara yang sedang dipakai untuk pelajaran ini. */
+  src: SourceType;
+  /** Link YouTube untuk pelajaran ini ('' bila belum ada). */
+  ytUrl: string;
+  /** Naik setiap file lokal diganti, supaya pemutar file dimuat ulang. */
+  mediaRev: number;
+  /** Jenis file lokal yang termuat; null = belum ada file. */
+  fileKind: 'audio' | 'video' | null;
+  vocab: VocabItem[];
+  toast: Toast | null;
 
   loadLibrary: () => Promise<void>;
   openLesson: (id: string) => Promise<void>;
@@ -39,11 +58,21 @@ interface AppState {
   setHint: (n: number) => void;
   saveScore: (i: number, score: number) => void;
   clearScore: (i: number) => void;
-  showPopover: (p: WordPopover | null) => void;
+  pick: (p: WordPick | null) => void;
   importText: (text: string, link: string, merge: boolean) => Promise<string>;
   restoreBackup: (text: string) => Promise<string>;
-  changeSource: (url: string) => Promise<void>;
+  setSrc: (src: SourceType) => void;
+  /** Pasang video YouTube untuk pelajaran aktif. Mengembalikan pesan galat atau null. */
+  loadYouTube: (url: string) => Promise<string | null>;
+  setMedia: (file: File) => Promise<void>;
+  setFileKind: (k: 'audio' | 'video' | null) => void;
   removeLesson: (id: string) => Promise<void>;
+  loadVocab: () => Promise<void>;
+  /** Simpan kata dari kalimat `line` pelajaran aktif, atau hapus bila sudah ada. */
+  toggleVocab: (word: Word, line: number) => Promise<void>;
+  removeVocab: (hz: string) => Promise<void>;
+  reviewVocab: (hz: string, ok: boolean) => Promise<void>;
+  notify: (text: string) => void;
 }
 
 let saveTimer: ReturnType<typeof setTimeout> | undefined;
@@ -61,7 +90,13 @@ export const useApp = create<AppState>()((set, get) => ({
   checked: false,
   feedback: null,
   hint: 0,
-  popover: null,
+  picked: null,
+  src: 'tts',
+  ytUrl: '',
+  mediaRev: 0,
+  fileKind: null,
+  vocab: [],
+  toast: null,
 
   async loadLibrary() {
     let mine: Lesson[] = [];
@@ -84,7 +119,20 @@ export const useApp = create<AppState>()((set, get) => ({
     }
     const index = Math.min(progress.i ?? 0, lesson.lines.length - 1);
     getSettings().update({ last: lesson.id });
-    set({ lesson, progress, index, playing: false, checked: false, feedback: null, hint: 0, popover: null });
+    const ytUrl = youtubeId(lesson.source.url) ? (lesson.source.url ?? '') : '';
+    set({
+      lesson,
+      progress,
+      index,
+      playing: false,
+      checked: false,
+      feedback: null,
+      hint: 0,
+      picked: null,
+      src: lesson.source.type,
+      ytUrl,
+      fileKind: null,
+    });
   },
 
   setIndex(i) {
@@ -118,13 +166,14 @@ export const useApp = create<AppState>()((set, get) => ({
     saveProgressSoon(lesson.id, p);
   },
 
-  showPopover: (popover) => set({ popover }),
+  pick: (picked) => set({ picked }),
 
   async importText(text, link, merge) {
     const raw = extractJson(text);
     if (store.isBackup(raw)) {
       const n = await store.importBackup(raw);
       await get().loadLibrary();
+      await get().loadVocab();
       return `Cadangan dipulihkan: ${n} pelajaran.`;
     }
     const draft = normalizeLesson(raw, link);
@@ -157,23 +206,81 @@ export const useApp = create<AppState>()((set, get) => ({
     if (!store.isBackup(raw)) throw new LessonError('File ini bukan cadangan Teh Sore.');
     const n = await store.importBackup(raw);
     await get().loadLibrary();
+    await get().loadVocab();
     return `Cadangan dipulihkan: ${n} pelajaran.`;
   },
 
-  async changeSource(url) {
-    const { lesson, lessons } = get();
-    if (!lesson || lesson.builtin) return;
-    const stored = lessons.find((l) => l.id === lesson.id);
-    if (!stored) return;
-    await store.putLesson({ ...stored, source: { type: 'youtube', url } });
-    await get().loadLibrary();
-    await get().openLesson(lesson.id);
+  setSrc(src) {
+    if (src === get().src) return;
+    set({ src, playing: false });
   },
+
+  async loadYouTube(url) {
+    const u = url.trim();
+    if (!youtubeId(u)) return 'Link YouTube tidak dikenali. Contoh: https://www.youtube.com/watch?v=abc123XYZ_0';
+    const { lesson, lessons } = get();
+    if (!lesson) return null;
+    set({ ytUrl: u, src: 'youtube', playing: false, lesson: { ...lesson, source: { ...lesson.source, url: u } } });
+    const stored = lessons.find((l) => l.id === lesson.id);
+    if (stored && !stored.builtin) {
+      const next = { ...stored, source: { ...stored.source, url: u } };
+      set({ lessons: lessons.map((l) => (l.id === next.id ? next : l)) });
+      await store.putLesson(next).catch(() => {});
+    }
+    return null;
+  },
+
+  async setMedia(file) {
+    const { lesson } = get();
+    if (!lesson) return;
+    await store.putMedia(lesson.id, file).catch(() => {});
+    set((s) => ({ mediaRev: s.mediaRev + 1, src: 'file', playing: false }));
+  },
+
+  setFileKind: (fileKind) => set({ fileKind }),
 
   async removeLesson(id) {
     await store.deleteLesson(id);
     await get().loadLibrary();
     if (get().lesson?.id === id) await get().openLesson('B0');
+  },
+
+  async loadVocab() {
+    try {
+      set({ vocab: await store.listVocab() });
+    } catch {
+      /* IndexedDB tidak tersedia */
+    }
+  },
+
+  async toggleVocab(word, line) {
+    const { lesson, vocab } = get();
+    const hz = word[0];
+    if (vocab.some((v) => v.hz === hz)) return get().removeVocab(hz);
+    if (!lesson) return;
+    const l = lesson.lines[line];
+    const item = makeVocab(word, { lesson, line, zh: l?.zh ?? '', tr: l?.tr ?? '', s: l?.s ?? null }, today());
+    set({ vocab: [item, ...vocab] });
+    get().notify(`Disimpan ke kosakata: ${hz}`);
+    await store.putVocab(item).catch(() => get().notify('Gagal menyimpan ke browser.'));
+  },
+
+  async removeVocab(hz) {
+    set({ vocab: get().vocab.filter((v) => v.hz !== hz) });
+    get().notify(`Dihapus dari kosakata: ${hz}`);
+    await store.deleteVocab(hz).catch(() => {});
+  },
+
+  async reviewVocab(hz, ok) {
+    const item = get().vocab.find((v) => v.hz === hz);
+    if (!item) return;
+    const next = review(item, ok, today());
+    set({ vocab: get().vocab.map((v) => (v.hz === hz ? next : v)) });
+    await store.putVocab(next).catch(() => {});
+  },
+
+  notify(text) {
+    set({ toast: { text, id: Date.now() } });
   },
 }));
 

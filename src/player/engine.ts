@@ -1,12 +1,20 @@
 import { getApp, useApp } from '@/store/app';
 import { getSettings, useSettings } from '@/store/settings';
-import { isTimed } from '@/lib/lesson/parse';
+import { hasTimes } from '@/lib/lesson/parse';
 import { cancelSpeech, say, ttsRate } from '@/lib/tts';
 import { isControlled, locate } from './sync';
 import type { MediaAdapter } from './types';
 
 const TICK_MS = 100;
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+/** Sumber aktif memakai suara mesin. */
+const isTts = () => getApp().src === 'tts';
+/** Pelajaran aktif bisa disinkronkan dengan media (bukan TTS, ada timestamp). */
+function timed(): boolean {
+  const { lesson } = getApp();
+  return !!lesson && !isTts() && hasTimes(lesson.lines);
+}
 
 /**
  * Mesin pemutaran: menghubungkan pemutar (YouTube/media/TTS) dengan kalimat aktif.
@@ -27,6 +35,7 @@ class PlaybackEngine {
   constructor() {
     useApp.subscribe((s, prev) => {
       if (s.lesson?.id !== prev.lesson?.id) this.onLessonChanged();
+      else if (s.src !== prev.src) this.stopTts();
     });
     useSettings.subscribe((s, prev) => {
       if (s.rate !== prev.rate) this.adapter?.setRate(s.rate);
@@ -61,7 +70,7 @@ class PlaybackEngine {
     this.stopTts();
     this.resetLine();
     const l = getApp().lesson;
-    if (this.autoplay && l?.source.type === 'tts') {
+    if (this.autoplay && l && isTts()) {
       this.autoplay = false;
       setTimeout(() => this.playLine(0), 300);
     }
@@ -81,7 +90,7 @@ class PlaybackEngine {
   private tick() {
     const { lesson, index, playing } = getApp();
     const a = this.adapter;
-    if (!a || !lesson || !isTimed(lesson) || this.waiting) return;
+    if (!a || !lesson || !timed() || this.waiting) return;
     const set = getSettings();
     const t = a.time() + set.offset;
     const line = lesson.lines[index];
@@ -113,8 +122,8 @@ class PlaybackEngine {
     if (!a || !lesson) return;
     const set = getSettings();
     const line = lesson.lines[index];
-    if (this.repLeft > 0) {
-      this.repLeft--;
+    if (set.loop || this.repLeft > 0) {
+      if (!set.loop) this.repLeft--;
       this.coolUntil = Date.now() + 500;
       this.ended = -1;
       a.seek((line.s ?? 0) - set.offset);
@@ -150,13 +159,13 @@ class PlaybackEngine {
     if (!lesson) return;
     const idx = Math.max(0, Math.min(lesson.lines.length - 1, i));
     this.goto(idx);
-    if (lesson.source.type === 'tts') {
+    if (isTts()) {
       void this.ttsLoop();
       return;
     }
     const a = this.adapter;
     const line = lesson.lines[idx];
-    if (!a || !isTimed(lesson) || line.s == null) return;
+    if (!a || !timed() || line.s == null) return;
     this.coolUntil = Date.now() + 500;
     this.ended = -1;
     a.seek(line.s - getSettings().offset);
@@ -166,7 +175,7 @@ class PlaybackEngine {
   toggle() {
     const { lesson, playing, index } = getApp();
     if (!lesson) return;
-    if (lesson.source.type === 'tts') {
+    if (isTts()) {
       if (playing) this.stopTts();
       else void this.ttsLoop();
       return;
@@ -194,6 +203,30 @@ class PlaybackEngine {
     this.stopTts();
   }
 
+  /** Geser ±detik. Untuk suara mesin: pindah satu kalimat. */
+  seekBy(d: number) {
+    if (isTts()) return d < 0 ? this.prev() : this.next();
+    const a = this.adapter;
+    if (!a) return;
+    this.coolUntil = Date.now() + 300;
+    this.ended = -1;
+    a.seek(Math.max(0, a.time() + d));
+  }
+
+  /** Posisi pemutar, detik (0 bila tidak ada media). */
+  time() {
+    return this.adapter?.time() ?? 0;
+  }
+  duration() {
+    return this.adapter?.duration() ?? 0;
+  }
+
+  /** Bacakan teks dengan suara mesin (tombol Dengar / Lafalkan); pemutar lain dijeda. */
+  speak(text: string, rate = ttsRate(getSettings().rate)) {
+    this.pauseAll();
+    void say(text, 'zh-CN', rate);
+  }
+
   private async ttsLoop() {
     const id = ++this.ttsRun;
     cancelSpeech();
@@ -216,6 +249,7 @@ class PlaybackEngine {
       if (set.mode === 'tulis' || set.pauseEach) return this.stopTts();
       await wait(Math.max(400, set.gap * 1000));
       if (this.ttsRun !== id) return;
+      if (getSettings().loop) continue;
       if (index < lesson.lines.length - 1) this.goto(index + 1);
       else {
         this.stopTts();
@@ -227,7 +261,7 @@ class PlaybackEngine {
   private stopTts() {
     this.ttsRun++;
     cancelSpeech();
-    if (getApp().lesson?.source.type === 'tts') getApp().setPlaying(false);
+    if (isTts()) getApp().setPlaying(false);
   }
 
   private async lessonEnd() {

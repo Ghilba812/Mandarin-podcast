@@ -52,10 +52,10 @@ export function ImportPanel({ open, onClose }: { open: boolean; onClose: () => v
         aria-label="JSON pelajaran"
       />
       <div className="row2">
-        <button className="b pri" onClick={() => run()}>
+        <button className="btn amber" onClick={() => run()}>
           Impor
         </button>
-        <label className="b filebtn">
+        <label className="btn filebtn">
           Pilih file .json
           <input
             type="file"
@@ -79,7 +79,7 @@ export function ImportPanel({ open, onClose }: { open: boolean; onClose: () => v
       <p className="small">Salin, lalu tempel transkrip di baris terakhir. Link boleh dikosongkan dan diisi di kolom atas.</p>
       <textarea readOnly value={GEMINI_PROMPT} style={{ minHeight: 180 }} aria-label="Prompt Gemini" />
       <div className="row2">
-        <button className="b" onClick={copy}>
+        <button className="btn" onClick={copy}>
           Salin prompt
         </button>
         <span className="small">{copied}</span>

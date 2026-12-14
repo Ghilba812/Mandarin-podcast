@@ -15,6 +15,16 @@ export function formatTime(t: number | null): string {
   return `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
 }
 
+/** 65 → "01:05"; 3725 → "1:02:05". Untuk tombol waktu dan dock. */
+export function formatClock(t: number | null | undefined): string {
+  if (t == null || !Number.isFinite(t)) return '00:00';
+  const x = Math.max(0, Math.floor(t));
+  const h = Math.floor(x / 3600);
+  const mm = String(Math.floor((x % 3600) / 60)).padStart(2, '0');
+  const ss = String(x % 60).padStart(2, '0');
+  return h ? `${h}:${mm}:${ss}` : `${mm}:${ss}`;
+}
+
 /** Ambil ID video dari berbagai bentuk link YouTube. */
 export function youtubeId(url: string | null | undefined): string | null {
   const u = String(url ?? '').trim();
@@ -44,7 +54,6 @@ export function core(s: string): string {
 }
 
 /** Tanggal lokal YYYY-MM-DD. */
-export function today(): string {
-  const d = new Date();
+export function today(d = new Date()): string {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }

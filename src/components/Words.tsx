@@ -1,29 +1,33 @@
 import type { Line } from '@/lib/types';
 import { useApp } from '@/store/app';
 
-/** Kalimat sebagai deretan kata ber-pinyin (ruby). Ketuk kata → popover arti. */
-export function Words({ line }: { line: Line }) {
-  const showPopover = useApp((s) => s.showPopover);
-  const active = useApp((s) => s.popover?.word);
+/**
+ * Kalimat sebagai deretan kata ber-pinyin (ruby). Arti dari field `w` pelajaran.
+ * Hover (desktop) → Tooltip membaca data-l/data-k; klik → panel kata.
+ */
+export function Words({ line, at, saved, picked }: { line: Line; at: number; saved: Set<string>; picked: number }) {
   if (line.bad) return <>{line.zh}</>;
   return (
     <>
-      {line.w.map((w, j) =>
+      {line.w.map((w, k) =>
         w.length > 1 && w[1] ? (
           <ruby
-            key={j}
-            className={active === w ? 'w on' : 'w'}
+            key={k}
+            data-l={at}
+            data-k={k}
+            className={['w', saved.has(w[0]) ? 'saved' : '', picked === k ? 'on' : ''].join(' ')}
             onClick={(e) => {
               e.stopPropagation();
-              const r = e.currentTarget.getBoundingClientRect();
-              showPopover({ word: w, rect: { left: r.left, top: r.top, bottom: r.bottom, width: r.width } });
+              useApp.getState().pick({ word: w, line: at });
             }}
           >
             {w[0]}
             <rt>{w[1]}</rt>
           </ruby>
         ) : (
-          <span key={j}>{w[0]}</span>
+          <span key={k} className="punct">
+            {w[0]}
+          </span>
         ),
       )}
     </>

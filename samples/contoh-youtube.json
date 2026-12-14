@@ -8,6 +8,7 @@
     {
       "s": 3.2,
       "e": 7.9,
+      "group": 0,
       "zh": "上个星期，我和同事去了一家工厂。",
       "py": "shàng ge xīngqī, wǒ hé tóngshì qù le yì jiā gōngchǎng.",
       "tr": "Minggu lalu saya dan rekan kerja pergi ke sebuah pabrik.",
@@ -15,6 +16,7 @@
     },
     {
       "s": 8.1,
+      "group": 0,
       "zh": "工厂很干净，工人也很专业。",
       "py": "gōngchǎng hěn gānjìng, gōngrén yě hěn zhuānyè.",
       "tr": "Pabriknya bersih, pekerjanya juga profesional.",

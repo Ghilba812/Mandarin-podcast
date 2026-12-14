@@ -1,0 +1,2732 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DuDu Reader — Baca & Dengar Mandarin Interaktif</title>
+  <style>
+    :root {
+      --bg-page: #FAF8F5;
+      --bg-card: #FFFFFF;
+      --bg-subtle: #F3EFEA;
+      --text-main: #1E293B;
+      --text-muted: #64748B;
+      --border: #E2DDD5;
+      --amber: #D97706;
+      --amber-light: #FEF3C7;
+      --amber-dark: #B45309;
+      --teal: #0F766E;
+      --teal-light: #CCFBF1;
+      --teal-dark: #115E59;
+      --danger: #DC2626;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 6px 20px rgba(15, 23, 42, 0.10);
+      --shadow-lg: 0 14px 36px rgba(15, 23, 42, 0.18);
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.65;
+      padding-bottom: 110px;
+      overflow-x: hidden;
+    }
+
+    /* Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(250, 248, 245, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 16px;
+    }
+
+    .topbar-inner {
+      max-width: 1020px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--amber), var(--amber-dark));
+      color: #FFFFFF;
+      font-weight: 800;
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .brand-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text-main);
+      letter-spacing: -0.01em;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      max-width: 260px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 7px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-main);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      user-select: none;
+    }
+
+    .btn:hover {
+      background: var(--bg-subtle);
+      border-color: #CBD5E1;
+    }
+
+    .btn-active {
+      background: var(--teal);
+      color: #FFFFFF;
+      border-color: var(--teal);
+    }
+
+    .btn-active:hover {
+      background: var(--teal-dark);
+    }
+
+    .btn-amber {
+      background: var(--amber);
+      color: #FFFFFF;
+      border-color: var(--amber);
+    }
+
+    .btn-amber:hover {
+      background: var(--amber-dark);
+    }
+
+    .btn-sm {
+      padding: 4px 10px;
+      font-size: 12px;
+      border-radius: 8px;
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 900px;
+      margin: 20px auto;
+      padding: 0 16px;
+    }
+
+    .hero-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .hero-badge {
+      display: inline-block;
+      background: var(--amber-light);
+      color: var(--amber-dark);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    .hero-title {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-bottom: 6px;
+    }
+
+    .hero-desc {
+      font-size: 13.5px;
+      color: var(--text-muted);
+    }
+
+    /* Sentence Card */
+    .sentence-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .sentence-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-left: 4px solid transparent;
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      box-shadow: var(--shadow-sm);
+      transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .sentence-card:hover {
+      box-shadow: var(--shadow-md);
+    }
+
+    .sentence-card.is-playing {
+      background: #FFFBEB;
+      border-color: #FCD34D;
+      border-left-color: var(--amber);
+      box-shadow: 0 4px 16px rgba(217, 119, 6, 0.14);
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px dashed var(--border);
+    }
+
+    .card-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .block-num {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      background: var(--bg-subtle);
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+
+    .timestamp-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--teal-light);
+      color: var(--teal-dark);
+      border: 1px solid #99F6E4;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .timestamp-pill:hover {
+      background: var(--teal);
+      color: #FFFFFF;
+    }
+
+    .card-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Chinese Ruby Text */
+    .zh-text {
+      font-size: 23px;
+      line-height: 2.35;
+      color: #0F172A;
+      word-break: break-word;
+      letter-spacing: 0.02em;
+    }
+
+    body.hide-pinyin .zh-text {
+      line-height: 1.75;
+    }
+
+    body.hide-pinyin ruby rt {
+      display: none;
+    }
+
+    .word-token {
+      display: inline-block;
+      padding: 0 2px;
+      margin: 0 1px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background-color 0.12s ease, color 0.12s ease;
+    }
+
+    .word-token:hover {
+      background-color: var(--amber-light);
+      color: var(--amber-dark);
+    }
+
+    .word-token.is-saved {
+      border-bottom: 2px dotted var(--teal);
+    }
+
+    ruby {
+      ruby-align: center;
+    }
+
+    rt {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--teal);
+      letter-spacing: 0;
+      user-select: none;
+    }
+
+    .punct-token {
+      color: #475569;
+    }
+
+    /* Indonesian Translation Panel */
+    .id-translation {
+      margin-top: 12px;
+      padding: 10px 14px;
+      background: #F8FAFC;
+      border-left: 3px solid var(--teal);
+      border-radius: 8px;
+      font-size: 14.5px;
+      color: #334155;
+      display: none;
+    }
+
+    .id-translation.visible {
+      display: block;
+    }
+
+    /* Floating Hover Tooltip */
+    .hover-tooltip {
+      position: fixed;
+      z-index: 90;
+      pointer-events: none;
+      background: #1E293B;
+      color: #F8FAFC;
+      padding: 8px 12px;
+      border-radius: 10px;
+      box-shadow: var(--shadow-lg);
+      max-width: 280px;
+      display: none;
+      border: 1px solid #334155;
+    }
+
+    .tt-top {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      margin-bottom: 2px;
+    }
+
+    .tt-hanzi {
+      font-size: 20px;
+      font-weight: 700;
+      color: #FBBF24;
+    }
+
+    .tt-pinyin {
+      font-size: 13px;
+      font-weight: 600;
+      color: #5EEAD4;
+    }
+
+    .tt-meaning {
+      font-size: 13px;
+      color: #E2E8F0;
+      line-height: 1.4;
+    }
+
+    /* Word Inspector Floating Card */
+    .inspector-bar {
+      position: fixed;
+      top: 66px;
+      right: 16px;
+      z-index: 50;
+      width: 310px;
+      max-width: calc(100vw - 32px);
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--amber);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow-lg);
+      display: none;
+    }
+
+    .inspector-bar.visible {
+      display: block;
+    }
+
+    .insp-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 8px;
+    }
+
+    .insp-hanzi {
+      font-size: 32px;
+      font-weight: 800;
+      color: var(--text-main);
+      line-height: 1.2;
+    }
+
+    .insp-pinyin {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--teal);
+      margin-bottom: 6px;
+    }
+
+    .insp-meaning {
+      font-size: 14px;
+      color: #334155;
+      background: var(--bg-subtle);
+      padding: 8px 10px;
+      border-radius: 8px;
+      margin-bottom: 12px;
+    }
+
+    .insp-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    /* Sticky Bottom Read-Along Dock */
+    .player-dock {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 45;
+      background: #1E293B;
+      color: #F8FAFC;
+      border-top: 1px solid #334155;
+      padding: 10px 14px;
+      box-shadow: 0 -4px 20px rgba(15, 23, 42, 0.2);
+    }
+
+    .dock-inner {
+      max-width: 1040px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .dock-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .source-tabs {
+      display: inline-flex;
+      background: #0F172A;
+      border: 1px solid #334155;
+      border-radius: 9px;
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .source-tab {
+      background: transparent;
+      color: #94A3B8;
+      border: none;
+      border-radius: 7px;
+      padding: 5px 9px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .source-tab.active {
+      background: var(--amber);
+      color: #FFFFFF;
+    }
+
+    .dock-btn {
+      background: #334155;
+      color: #F8FAFC;
+      border: 1px solid #475569;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .dock-btn:hover {
+      background: #475569;
+    }
+
+    .dock-btn.primary {
+      background: var(--teal);
+      border-color: var(--teal);
+    }
+
+    .dock-btn.primary:hover {
+      background: var(--teal-dark);
+    }
+
+    .dock-btn.active {
+      background: #0F766E;
+      border-color: #14B8A6;
+    }
+
+    .dock-select {
+      background: #334155;
+      color: #F8FAFC;
+      border: 1px solid #475569;
+      border-radius: 8px;
+      padding: 5px 7px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .time-badge {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      background: #0F172A;
+      padding: 5px 8px;
+      border-radius: 7px;
+      border: 1px solid #334155;
+      color: #FBBF24;
+    }
+
+    .yt-input-box {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex: 1;
+      min-width: 230px;
+      max-width: 380px;
+    }
+
+    .yt-input {
+      flex: 1;
+      background: #0F172A;
+      color: #F8FAFC;
+      border: 1px solid #475569;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 12px;
+      outline: none;
+    }
+
+    .yt-input:focus {
+      border-color: var(--amber);
+    }
+
+    /* Floating Mini Video Window */
+    .mini-video-box {
+      position: fixed;
+      bottom: 72px;
+      right: 16px;
+      z-index: 44;
+      width: 300px;
+      height: 170px;
+      background: #000000;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 2px solid #475569;
+      box-shadow: var(--shadow-lg);
+    }
+
+    .mini-video-box.hidden-video {
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+      pointer-events: none;
+      bottom: 0;
+      right: 0;
+    }
+
+    .yt-banner {
+      position: fixed;
+      bottom: 72px;
+      left: 16px;
+      z-index: 46;
+      max-width: 460px;
+      background: #1E293B;
+      color: #F8FAFC;
+      border: 1px solid var(--amber);
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 12.5px;
+      display: none;
+      align-items: center;
+      gap: 10px;
+      box-shadow: var(--shadow-lg);
+    }
+
+    .yt-banner.visible {
+      display: flex;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-panel {
+      background: var(--bg-card);
+      width: 100%;
+      max-width: 580px;
+      max-height: 86vh;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .modal-head {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-title {
+      font-size: 17px;
+      font-weight: 800;
+    }
+
+    .modal-body {
+      padding: 18px 20px;
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 5px;
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 13.5px;
+      font-family: inherit;
+    }
+
+    textarea.form-control {
+      min-height: 150px;
+      resize: vertical;
+    }
+
+    /* Vocab & Flashcard */
+    .vocab-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 8px;
+      background: #FFFFFF;
+    }
+
+    .flashcard {
+      background: linear-gradient(145deg, #FFFFFF, #FAF8F5);
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      min-height: 210px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      cursor: pointer;
+      margin: 12px 0;
+      box-shadow: var(--shadow-md);
+    }
+
+    .fc-hanzi {
+      font-size: 42px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .fc-pinyin {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--teal);
+      margin-top: 8px;
+    }
+
+    .fc-meaning {
+      font-size: 16px;
+      color: #334155;
+      margin-top: 6px;
+    }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      top: 66px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 95;
+      background: #0F172A;
+      color: #FFFFFF;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: var(--shadow-lg);
+      display: none;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @media (max-width: 640px) {
+      .zh-text {
+        font-size: 20px;
+      }
+      .brand-sub {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Sticky Top Navigation -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-logo">读</div>
+        <div>
+          <div class="brand-title">DuDu Reader</div>
+          <div class="brand-sub" id="topbar-sub">第98集：项羽，英雄的悲剧</div>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <button class="btn btn-active" id="btn-toggle-pinyin">Pinyin: ON</button>
+        <button class="btn" id="btn-toggle-mode">✂️ Per Kalimat</button>
+        <button class="btn" id="btn-toggle-all-id">🇮🇩 Semua Arti Kalimat</button>
+        <button class="btn" id="btn-open-vocab">📚 Kosakata (<span id="vocab-count">0</span>)</button>
+        <button class="btn btn-amber" id="btn-open-import">+ Impor YouTube & Teks</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Reader Content -->
+  <main class="container">
+    <section class="hero-card">
+      <span class="hero-badge">TeaTime Chinese 茶歇中文 • Podcast Mandarin Interaktif</span>
+      <h1 class="hero-title" id="hero-title">第98集：项羽，英雄的悲剧 (Xiang Yu, Tragedi Seorang Pahlawan)</h1>
+      <p class="hero-desc" id="hero-desc">
+        Arahkan kursor (<b>hover</b>) pada kata Mandarin untuk melihat Pinyin & arti per kata, <b>klik kata</b> untuk menyimpan kosakata baru, atau klik tombol <b>▶ MM:SS</b> untuk mendengarkan Read-Along dari YouTube, Audio Lokal, maupun Suara AI.
+      </p>
+    </section>
+
+    <section class="sentence-list" id="reader-list"></section>
+  </main>
+
+  <!-- Floating Hover Tooltip -->
+  <div class="hover-tooltip" id="hover-tooltip">
+    <div class="tt-top">
+      <span class="tt-hanzi" id="tt-hanzi"></span>
+      <span class="tt-pinyin" id="tt-pinyin"></span>
+    </div>
+    <div class="tt-meaning" id="tt-meaning"></div>
+  </div>
+
+  <!-- Word Inspector Floating Panel -->
+  <aside class="inspector-bar" id="word-inspector">
+    <div class="insp-header">
+      <div>
+        <div class="insp-hanzi" id="insp-hanzi">项羽</div>
+        <div class="insp-pinyin" id="insp-pinyin">Xiàng Yǔ</div>
+      </div>
+      <button class="btn btn-sm" id="btn-close-inspector">✕</button>
+    </div>
+    <div class="insp-meaning" id="insp-meaning">Xiang Yu (jenderal legendaris negara Chu)</div>
+    <div class="insp-actions">
+      <button class="btn btn-sm" id="btn-insp-speak">🔊 Lafalkan</button>
+      <button class="btn btn-sm btn-amber" id="btn-insp-save">⭐ Simpan Kosakata</button>
+    </div>
+  </aside>
+
+  <!-- Floating Mini YouTube Video -->
+  <div class="mini-video-box hidden-video" id="mini-video-box">
+    <div id="yt-player-mount"></div>
+  </div>
+
+  <!-- Sandbox / Embed Notice Banner -->
+  <div class="yt-banner" id="yt-banner">
+    <span id="yt-banner-text">Pemutar YouTube dibatasi oleh browser/sandbox ini. Gunakan tab <b>🗣️ Suara AI</b> atau <b>📁 Audio Lokal</b> di bawah, atau buka YouTube di tab baru.</span>
+    <a class="dock-btn primary" id="yt-external-link" href="https://www.youtube.com/watch?v=i6e3QRbMoCQ" target="_blank" rel="noopener noreferrer" style="text-decoration:none;white-space:nowrap;">↗ Buka YouTube</a>
+    <button class="dock-btn" id="btn-close-banner">✕</button>
+  </div>
+
+  <!-- Hidden Local Audio Player -->
+  <audio id="local-audio" class="hidden"></audio>
+  <input type="file" id="local-file-input" accept="audio/*,video/*" class="hidden" />
+
+  <!-- Sticky Bottom Read-Along Dock -->
+  <footer class="player-dock">
+    <div class="dock-inner">
+      <div class="dock-group">
+        <div class="source-tabs">
+          <button class="source-tab active" data-source="youtube">▶ YouTube</button>
+          <button class="source-tab" data-source="local">📁 Audio Lokal</button>
+          <button class="source-tab" data-source="tts">🗣️ Suara AI</button>
+        </div>
+
+        <button class="dock-btn primary" id="btn-play-pause">▶ Putar</button>
+        <button class="dock-btn" id="btn-seek-back">-5d</button>
+        <button class="dock-btn" id="btn-seek-fwd">+5d</button>
+        <span class="time-badge" id="time-badge">00:00 / 30:55</span>
+
+        <select class="dock-select" id="speed-select" title="Kecepatan Suara">
+          <option value="0.75">0.75x</option>
+          <option value="0.85">0.85x</option>
+          <option value="1" selected>1.0x</option>
+          <option value="1.25">1.25x</option>
+        </select>
+
+        <button class="dock-btn" id="btn-toggle-video">🎥 Video</button>
+        <button class="dock-btn hidden" id="btn-pick-local">📂 Pilih File</button>
+        <button class="dock-btn active" id="btn-toggle-autoscroll">🔄 Auto-Scroll</button>
+        <button class="dock-btn" id="btn-toggle-loop">🔁 Loop</button>
+      </div>
+
+      <div class="yt-input-box">
+        <input type="text" class="yt-input" id="dock-yt-input" placeholder="Tempel link YouTube (watch?v=... / youtu.be)..." />
+        <button class="dock-btn" id="btn-load-yt">Muat Video</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Saved Vocabulary & Flashcard Modal -->
+  <div class="modal-backdrop" id="modal-vocab">
+    <div class="modal-panel">
+      <div class="modal-head">
+        <div class="modal-title">📚 Kosakata Tersimpan & Flashcard</div>
+        <button class="btn btn-sm" id="btn-close-vocab">✕ Tutup</button>
+      </div>
+      <div class="modal-body">
+        <div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;">
+          <button class="btn btn-sm btn-active" id="tab-vocab-list">📋 Daftar Kata</button>
+          <button class="btn btn-sm" id="tab-vocab-fc">🃏 Mode Flashcard</button>
+          <button class="btn btn-sm" id="btn-export-csv" style="margin-left:auto;">⬇️ Ekspor CSV</button>
+        </div>
+
+        <div id="view-vocab-list"></div>
+
+        <div id="view-vocab-fc" class="hidden">
+          <div style="text-align:center;font-size:12px;color:var(--text-muted);" id="fc-counter">Kartu 1 / 1</div>
+          <div class="flashcard" id="flashcard-box">
+            <div class="fc-hanzi" id="fc-hanzi">项羽</div>
+            <div class="fc-pinyin hidden" id="fc-pinyin">Xiàng Yǔ</div>
+            <div class="fc-meaning hidden" id="fc-meaning">Xiang Yu</div>
+            <div style="font-size:11px;color:var(--text-muted);margin-top:14px;">(Klik kartu untuk membalik)</div>
+          </div>
+          <div style="display:flex;justify-content:center;gap:10px;">
+            <button class="btn btn-sm" id="btn-fc-prev">← Sebelumnya</button>
+            <button class="btn btn-sm" id="btn-fc-speak">🔊 Suara</button>
+            <button class="btn btn-sm btn-amber" id="btn-fc-next">Berikutnya →</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Import YouTube & Custom Transcript Modal -->
+  <div class="modal-backdrop" id="modal-import">
+    <div class="modal-panel">
+      <div class="modal-head">
+        <div class="modal-title">+ Impor Video YouTube & Teks Mandarin</div>
+        <button class="btn btn-sm" id="btn-close-import">✕ Tutup</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label">Link YouTube (Opsional — bisa untuk mengganti video saja atau bersama teks baru)</label>
+          <input type="text" class="form-control" id="import-yt-url" placeholder="https://www.youtube.com/watch?v=i6e3QRbMoCQ" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Judul Bacaan (Opsional)</label>
+          <input type="text" class="form-control" id="import-title" placeholder="Contoh: 茶歇中文 第99集" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Teks Mandarin (Mendukung format biasa maupun [MM:SS] di awal baris)</label>
+          <textarea class="form-control" id="import-text" placeholder="Tempel teks Mandarin di sini... Contoh:&#10;[00:00] 大家好，欢迎来到茶歇中文。&#10;[00:08] 今天我们聊一个非常有意思的话题。"></textarea>
+        </div>
+        <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+          <button class="btn" id="btn-reset-ep98">↺ Kembali ke Ep. 98 (项羽)</button>
+          <button class="btn btn-amber" id="btn-apply-import">✓ Terapkan & Mulai Baca</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Message -->
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // =========================================================================
+    // 1. BUILT-IN MANDARIN -> INDONESIAN DICTIONARY (WORDS + SINGLE CHARACTERS)
+    // =========================================================================
+    const DICT = {
+      "茶歇中文": { p: "Cháxiē Zhōngwén", m: "TeaTime Chinese (nama podcast)" },
+      "茶歇新闻": { p: "Cháxiē Xīnwén", m: "TeaTime News (segmen berita)" },
+      "听众朋友": { p: "tīngzhòng péngyou", m: "teman-teman pendengar" },
+      "听众": { p: "tīngzhòng", m: "pendengar / audiens" },
+      "朋友们": { p: "péngyoumen", m: "teman-teman" },
+      "朋友": { p: "péngyou", m: "teman" },
+      "你们好": { p: "nǐmen hǎo", m: "halo kalian semua" },
+      "收听": { p: "shōutīng", m: "mendengarkan (siaran/podcast)" },
+      "播客": { p: "bōkè", m: "podcast" },
+      "简单": { p: "jiǎndān", m: "sederhana / mudah" },
+      "中文": { p: "Zhōngwén", m: "bahasa Mandarin" },
+      "有意思": { p: "yǒuyìsi", m: "menarik" },
+      "话题": { p: "huàtí", m: "topik pembicaraan" },
+      "自从": { p: "zìcóng", m: "sejak" },
+      "上一集": { p: "shàng yī jí", m: "episode sebelumnya" },
+      "节目": { p: "jiémù", m: "acara / episode" },
+      "发布": { p: "fābù", m: "merilis / menerbitkan" },
+      "以来": { p: "yǐlái", m: "sejak (waktu lampau hingga kini)" },
+      "收到": { p: "shōudào", m: "menerima" },
+      "很多": { p: "hěn duō", m: "sangat banyak" },
+      "来自": { p: "láizì", m: "berasal dari" },
+      "大家": { p: "dàjiā", m: "semua orang" },
+      "鼓励": { p: "gǔlì", m: "dorongan / semangat" },
+      "电子邮件": { p: "diànzǐ yóujiàn", m: "surel / email" },
+      "评论": { p: "pínglùn", m: "komentar / mengomentari" },
+      "欢迎": { p: "huānyíng", m: "menyambut / selamat datang" },
+      "回来": { p: "huílái", m: "kembali" },
+      "继续": { p: "jìxù", m: "melanjutkan / terus" },
+      "努力": { p: "nǔlì", m: "berusaha keras" },
+      "今天": { p: "jīntiān", m: "hari ini" },
+      "开始": { p: "kāishǐ", m: "mulai" },
+      "之前": { p: "zhīqián", m: "sebelum" },
+      "分享": { p: "fēnxiǎng", m: "berbagi" },
+      "最近": { p: "zuìjìn", m: "akhir-akhir ini" },
+      "生活": { p: "shēnghuó", m: "kehidupan / hidup" },
+      "发生": { p: "fāshēng", m: "terjadi" },
+      "法国": { p: "Fǎguó", m: "Prancis" },
+      "巴黎": { p: "Bālí", m: "Paris" },
+      "辞去": { p: "cíqù", m: "mengundurkan diri dari" },
+      "工作": { p: "gōngzuò", m: "pekerjaan / bekerja" },
+      "意思": { p: "yìsi", m: "arti / maksud" },
+      "老板": { p: "lǎobǎn", m: "bos / atasan" },
+      "结束": { p: "jiéshù", m: "mengakhiri / selesai" },
+      "过去": { p: "guòqù", m: "masa lalu / yang lalu" },
+      "一直": { p: "yīzhí", m: "terus-menerus / selalu" },
+      "虽然": { p: "suīrán", m: "walaupun / meskipun" },
+      "公司": { p: "gōngsī", m: "perusahaan" },
+      "有名": { p: "yǒumíng", m: "terkenal" },
+      "工资": { p: "gōngzī", m: "gaji" },
+      "不错": { p: "bùcuò", m: "lumayan bagus" },
+      "但是": { p: "dànshì", m: "tetapi / namun" },
+      "喜欢": { p: "xǐhuan", m: "suka" },
+      "因为": { p: "yīnwèi", m: "karena" },
+      "所以": { p: "suǒyǐ", m: "oleh karena itu / jadi" },
+      "没有": { p: "méiyǒu", m: "tidak punya / tidak ada" },
+      "时间": { p: "shíjiān", m: "waktu" },
+      "看书": { p: "kànshū", m: "membaca buku" },
+      "学习": { p: "xuéxí", m: "belajar" },
+      "语言": { p: "yǔyán", m: "bahasa" },
+      "这样": { p: "zhèyàng", m: "seperti ini" },
+      "下去": { p: "xiàqù", m: "berlanjut" },
+      "现在": { p: "xiànzài", m: "sekarang" },
+      "二十多岁": { p: "èrshí duō suì", m: "usia dua puluhan" },
+      "应该": { p: "yīnggāi", m: "seharusnya" },
+      "事情": { p: "shìqing", m: "hal / urusan" },
+      "有意义": { p: "yǒu yìyì", m: "bermakna" },
+      "大部分": { p: "dà bùfen", m: "sebagian besar" },
+      "其他": { p: "qítā", m: "lainnya" },
+      "画画": { p: "huàhuà", m: "menggambar / melukis" },
+      "支持": { p: "zhīchí", m: "mendukung / dukungan" },
+      "比如说": { p: "bǐrú shuō", m: "misalnya / contohnya" },
+      "名字": { p: "míngzi", m: "nama" },
+      "常瑞": { p: "Cháng Ruì", m: "Chang Rui (teman Nathan)" },
+      "帮助": { p: "bāngzhù", m: "membantu" },
+      "网站": { p: "wǎngzhàn", m: "situs web" },
+      "文嘉": { p: "Wén Jiā", m: "Wen Jia (rekan podcast Nathan)" },
+      "越来越好": { p: "yuèláiyuè hǎo", m: "semakin baik" },
+      "中国": { p: "Zhōngguó", m: "Tiongkok" },
+      "历史": { p: "lìshǐ", m: "sejarah" },
+      "人物": { p: "rénwù", m: "tokoh" },
+      "关于": { p: "guānyú", m: "tentang / mengenai" },
+      "觉得": { p: "juéde", m: "merasa / berpendapat" },
+      "特别": { p: "tèbié", m: "sangat / istimewa" },
+      "项羽": { p: "Xiàng Yǔ", m: "Xiang Yu (jenderal besar Chu)" },
+      "两千年前": { p: "liǎng qiān nián qián", m: "dua ribu tahun yang lalu" },
+      "介绍": { p: "jièshào", m: "memperkenalkan" },
+      "如果": { p: "rúguǒ", m: "jika / kalau" },
+      "那么": { p: "nàme", m: "maka / kalau begitu" },
+      "必须": { p: "bìxū", m: "harus / wajib" },
+      "秦始皇": { p: "Qín Shǐhuáng", m: "Qin Shi Huang (Kaisar Pertama Tiongkok)" },
+      "记得": { p: "jìde", m: "ingat" },
+      "一生": { p: "yīshēng", m: "seumur hidup / riwayat hidup" },
+      "第一个": { p: "dì yī gè", m: "yang pertama" },
+      "皇帝": { p: "huángdì", m: "kaisar" },
+      "国家": { p: "guójiā", m: "negara" },
+      "厉害": { p: "lìhai", m: "hebat / tangguh" },
+      "残暴": { p: "cánbào", m: "kejam / lalim" },
+      "中国人": { p: "Zhōngguórén", m: "orang Tiongkok" },
+      "刚刚": { p: "gānggāng", m: "baru saja" },
+      "起义": { p: "qǐyì", m: "memberontak / pemberontakan" },
+      "最开始": { p: "zuì kāishǐ", m: "paling awal" },
+      "陈胜": { p: "Chén Shèng", m: "Chen Sheng (pemimpin pemberontak)" },
+      "吴广": { p: "Wú Guǎng", m: "Wu Guang (pemimpin pemberontak)" },
+      "等会": { p: "děnghuì", m: "sebentar lagi / nanti" },
+      "听到": { p: "tīngdào", m: "mendengar" },
+      "反对": { p: "fǎnduì", m: "menentang / melawan" },
+      "秦朝": { p: "Qíncháo", m: "Dinasti Qin" },
+      "政府": { p: "zhèngfǔ", m: "pemerintah" },
+      "不过": { p: "bùguò", m: "namun / akan tetapi" },
+      "最后": { p: "zuìhòu", m: "akhirnya" },
+      "还是": { p: "háishi", m: "tetap / masih" },
+      "失败": { p: "shībài", m: "gagal / kalah" },
+      "力量": { p: "lìliàng", m: "kekuatan" },
+      "推翻": { p: "tuīfān", m: "menggulingkan" },
+      "刘邦": { p: "Liú Bāng", m: "Liu Bang (pendiri Dinasti Han)" },
+      "头疼": { p: "tóuténg", m: "pusing / sakit kepala" },
+      "担心": { p: "dānxīn", m: "khawatir" },
+      "主要": { p: "zhǔyào", m: "terutama / pokok" },
+      "故事": { p: "gùshi", m: "cerita / kisah" },
+      "需要": { p: "xūyào", m: "perlu / membutuhkan" },
+      "记住": { p: "jìzhù", m: "mengingat" },
+      "最大": { p: "zuì dà", m: "terbesar" },
+      "敌人": { p: "dírén", m: "musuh" },
+      "长话短说": { p: "chánghuà-duǎnshuō", m: "singkat cerita" },
+      "准备": { p: "zhǔnbèi", m: "siap / bersiap" },
+      "河边": { p: "hébiān", m: "tepi sungai" },
+      "受伤": { p: "shòushāng", m: "terluka" },
+      "身上": { p: "shēnshang", m: "di tubuhnya" },
+      "河水": { p: "héshuǐ", m: "air sungai" },
+      "另一边": { p: "lìng yī biān", m: "seberang / sisi lain" },
+      "哪里": { p: "nǎlǐ", m: "di mana" },
+      "国王": { p: "guówáng", m: "raja" },
+      "家人": { p: "jiārén", m: "anggota keluarga" },
+      "远处": { p: "yuǎnchù", m: "kejauhan" },
+      "听见": { p: "tīngjiàn", m: "terdengar / mendengar" },
+      "马蹄声": { p: "mǎtíshēng", m: "suara derap langkah kuda" },
+      "军队": { p: "jūnduì", m: "pasukan / tentara" },
+      "知道": { p: "zhīdào", m: "tahu / mengetahui" },
+      "杀死": { p: "shāsǐ", m: "membunuh" },
+      "小时候": { p: "xiǎoshíhou", m: "masa kecil" },
+      "叔叔": { p: "shūshu", m: "paman" },
+      "剑术": { p: "jiànshù", m: "ilmu pedang" },
+      "怎么": { p: "zěnme", m: "bagaimana" },
+      "认真": { p: "rènzhēn", m: "serius / sungguh-sungguh" },
+      "高兴": { p: "gāoxìng", m: "senang / gembira" },
+      "爷爷": { p: "yéye", m: "kakek" },
+      "以前": { p: "yǐqián", m: "dahulu / sebelumnya" },
+      "楚国": { p: "Chǔguó", m: "Negara Chu" },
+      "士兵": { p: "shìbīng", m: "prajurit / tentara" },
+      "保护": { p: "bǎohù", m: "melindungi" },
+      "孙子": { p: "sūnzi", m: "cucu laki-laki" },
+      "以后": { p: "yǐhòu", m: "kelak / setelah itu" },
+      "报仇": { p: "bàochóu", m: "membalas dendam" },
+      "不够": { p: "bù gòu", m: "tidak cukup" },
+      "一万人": { p: "yī wàn rén", m: "sepuluh ribu orang" },
+      "吃惊": { p: "chījīng", m: "terkejut / heran" },
+      "于是": { p: "yúshì", m: "lalu / maka" },
+      "打仗": { p: "dǎzhàng", m: "berperang" },
+      "带领": { p: "dàilǐng", m: "memimpin" },
+      "二十二岁": { p: "èrshí'èr suì", m: "usia dua puluh dua tahun" },
+      "告诉": { p: "gàosu", m: "memberi tahu" },
+      "原来": { p: "yuánlái", m: "ternyata" },
+      "旅游": { p: "lǚyóu", m: "berwisata / bepergian" },
+      "地方": { p: "dìfang", m: "tempat / wilayah" },
+      "出来": { p: "chūlái", m: "keluar" },
+      "远远地": { p: "yuǎnyuǎnde", m: "dari kejauhan" },
+      "看见": { p: "kànjiàn", m: "melihat" },
+      "身边": { p: "shēnbiān", m: "di samping / di sisi" },
+      "看起来": { p: "kànqǐlái", m: "kelihatannya" },
+      "一点也": { p: "yīdiǎn yě", m: "sedikit pun tidak" },
+      "为什么": { p: "wèishénme", m: "mengapa / kenapa" },
+      "要是": { p: "yàoshi", m: "seandainya / jika" },
+      "肯定": { p: "kěndìng", m: "pasti" },
+      "吓死": { p: "xiàsǐ", m: "ketakutan setengah mati" },
+      "说话": { p: "shuōhuà", m: "berbicara" },
+      "一年后": { p: "yī nián hòu", m: "setahun kemudian" },
+      "儿子": { p: "érzi", m: "putra / anak laki-laki" },
+      "这时候": { p: "zhè shíhou", m: "pada saat ini" },
+      "加入": { p: "jiārù", m: "bergabung" },
+      "想要": { p: "xiǎngyào", m: "ingin / menginginkan" },
+      "老家": { p: "lǎojiā", m: "kampung halaman" },
+      "八千": { p: "bāqiān", m: "delapan ribu" },
+      "刚开始": { p: "gāng kāishǐ", m: "pada awalnya" },
+      "非常": { p: "fēicháng", m: "sangat / luar biasa" },
+      "打败": { p: "dǎbài", m: "mengalahkan" },
+      "很快": { p: "hěn kuài", m: "dengan cepat" },
+      "人数": { p: "rénshù", m: "jumlah orang" },
+      "变成": { p: "biànchéng", m: "berubah menjadi" },
+      "八万": { p: "bāwàn", m: "delapan puluh ribu" },
+      "活着": { p: "huózhe", m: "masih hidup" },
+      "曾经": { p: "céngjīng", m: "pernah" },
+      "找到": { p: "zhǎodào", m: "menemukan" },
+      "普通人": { p: "pǔtōngrén", m: "orang biasa" },
+      "小朋友": { p: "xiǎopéngyou", m: "anak kecil" },
+      "五万": { p: "wǔwàn", m: "lima puluh ribu" },
+      "四十万": { p: "sìshíwàn", m: "empat ratus ribu" },
+      "想想看": { p: "xiǎngxiangkàn", m: "coba bayangkan" },
+      "相当于": { p: "xiāngdāngyú", m: "setara dengan" },
+      "害怕": { p: "hàipà", m: "takut" },
+      "不管": { p: "bùguǎn", m: "tidak peduli / di mana pun" },
+      "投降": { p: "tóuxiáng", m: "menyerah" },
+      "土地": { p: "tǔdì", m: "tanah / wilayah" },
+      "城市": { p: "chéngshì", m: "kota" },
+      "那时候": { p: "nà shíhou", m: "pada waktu itu" },
+      "首都": { p: "shǒudū", m: "ibu kota" },
+      "咸阳": { p: "Xiányáng", m: "Xianyang (ibu kota Dinasti Qin)" },
+      "拿到": { p: "nádào", m: "merebut / mendapatkan" },
+      "抓到": { p: "zhuādào", m: "menangkap" },
+      "送给": { p: "sònggěi", m: "memberikan kepada" },
+      "当然": { p: "dāngrán", m: "tentu saja" },
+      "二十六岁": { p: "èrshíliù suì", m: "usia dua puluh enam tahun" },
+      "带着": { p: "dàizhe", m: "membawa / memimpin" },
+      "心想": { p: "xīnxiǎng", m: "berpikir dalam hati" },
+      "马上": { p: "mǎshàng", m: "segera / sebentar lagi" },
+      "进入": { p: "jìnrù", m: "memasuki" },
+      "前面": { p: "qiánmiàn", m: "di depan" },
+      "不可以": { p: "bù kěyǐ", m: "tidak boleh" },
+      "听说": { p: "tīngshuō", m: "mendengar kabar" },
+      "两个月": { p: "liǎng gè yuè", m: "dua bulan" },
+      "生气": { p: "shēngqì", m: "marah" },
+      "笨蛋": { p: "bèndàn", m: "orang bodoh" },
+      "怎么可能": { p: "zěnme kěnéng", m: "mana mungkin" },
+      "东边": { p: "dōngbiān", m: "sebelah timur" },
+      "西边": { p: "xībiān", m: "sebelah barat" },
+      "后来": { p: "hòulái", m: "kemudian" },
+      "各自": { p: "gèzì", m: "masing-masing" },
+      "门口": { p: "ménkǒu", m: "pintu gerbang" },
+      "大喊": { p: "dàhǎn", m: "berteriak keras" },
+      "抢回": { p: "qiǎnghuí", m: "merebut kembali" },
+      "穿着": { p: "chuānzhe", m: "memakai (pakaian)" },
+      "普通": { p: "pǔtōng", m: "biasa / sederhana" },
+      "衣服": { p: "yīfu", m: "pakaian / baju" },
+      "老朋友": { p: "lǎo péngyou", m: "teman lama" },
+      "终于": { p: "zhōngyú", m: "akhirnya" },
+      "好久": { p: "hǎojiǔ", m: "sangat lama" },
+      "明白": { p: "míngbai", m: "mengerti / paham" },
+      "手里": { p: "shǒulǐ", m: "di tangan" },
+      "拥有": { p: "yōngyǒu", m: "memiliki" },
+      "别人": { p: "biérén", m: "orang lain" },
+      "世界上": { p: "shìjiè shàng", m: "di dunia" },
+      "客气": { p: "kèqi", m: "sungkan / berbasa-basi" },
+      "明天": { p: "míngtiān", m: "besok" },
+      "吃饭": { p: "chīfàn", m: "makan" },
+      "庆祝": { p: "qìngzhù", m: "merayakan" },
+      "胜利": { p: "shènglì", m: "kemenangan" },
+      "晚上": { p: "wǎnshang", m: "malam hari" },
+      "相信": { p: "xiāngxìn", m: "percaya" },
+      "早上": { p: "zǎoshang", m: "pagi hari" },
+      "一定": { p: "yīdìng", m: "pasti / harus" },
+      "机会": { p: "jīhuì", m: "kesempatan" },
+      "不然": { p: "bùrán", m: "kalau tidak" },
+      "问题": { p: "wèntí", m: "masalah" },
+      "愿意": { p: "yuànyì", m: "bersedia / mau" },
+      "说明": { p: "shuōmíng", m: "menjelaskan / membuktikan" },
+      "第二天": { p: "dì èr tiān", m: "keesokan harinya" },
+      "中午": { p: "zhōngwǔ", m: "siang hari" },
+      "喝酒": { p: "hējiǔ", m: "minum arak / alkohol" },
+      "休息": { p: "xiūxi", m: "beristirahat" },
+      "聊天": { p: "liáotiān", m: "mengobrol" },
+      "逃走": { p: "táozǒu", m: "melarikan diri" },
+      "离开": { p: "líkāi", m: "meninggalkan" },
+      "后悔": { p: "hòuhuǐ", m: "menyesal" },
+      "既然": { p: "jìrán", m: "karena sudah / memandangkan" },
+      "大火": { p: "dàhuǒ", m: "api besar" },
+      "宫殿": { p: "gōngdiàn", m: "istana" },
+      "三个月": { p: "sān gè yuè", m: "tiga bulan" },
+      "美丽": { p: "měilì", m: "indah / megah" },
+      "全都": { p: "quándōu", m: "semuanya" },
+      "人们": { p: "rénmen", m: "orang-orang / rakyat" },
+      "实际上": { p: "shíjì shàng", m: "sebenarnya / pada kenyataannya" },
+      "真正": { p: "zhēnzhèng", m: "yang sesungguhnya" },
+      "分成": { p: "fēnchéng", m: "membagi menjadi" },
+      "三个": { p: "sān gè", m: "tiga buah" },
+      "明明": { p: "míngmíng", m: "jelas-jelas" },
+      "偏远": { p: "piānyuǎn", m: "terpencil" },
+      "满意": { p: "mǎnyì", m: "puas" },
+      "汉": { p: "Hàn", m: "Han (negara / dinasti Han)" },
+      "四年": { p: "sì nián", m: "empat tahun" },
+      "之间": { p: "zhījiān", m: "di antara" },
+      "答应": { p: "dāying", m: "menyetujui / berjanji" },
+      "人质": { p: "rénzhì", m: "sandera" },
+      "为了": { p: "wèile", m: "demi / untuk" },
+      "表示": { p: "biǎoshì", m: "menunjukkan / menyatakan" },
+      "接到": { p: "jiēdào", m: "menyambut / menerima kembali" },
+      "伤心": { p: "shāngxīn", m: "sedih" },
+      "本来": { p: "běnlái", m: "semula / tadinya" },
+      "以为": { p: "yǐwéi", m: "mengira" },
+      "没想到": { p: "méi xiǎngdào", m: "tidak menyangka" },
+      "十万": { p: "shíwàn", m: "seratus ribu" },
+      "六十万": { p: "liùshíwàn", m: "enam ratus ribu" },
+      "突然": { p: "tūrán", m: "tiba-tiba" },
+      "唱歌": { p: "chànggē", m: "bernyanyi" },
+      "歌声": { p: "gēshēng", m: "suara nyanyian" },
+      "音乐": { p: "yīnyuè", m: "musik / lagu" },
+      "难道": { p: "nándào", m: "jangan-jangan / mungkinkah" },
+      "其实": { p: "qíshí", m: "sebenarnya" },
+      "故意": { p: "gùyì", m: "sengaja" },
+      "歌曲": { p: "gēqǔ", m: "lagu" },
+      "勇气": { p: "yǒngqì", m: "keberanian" },
+      "夜里": { p: "yèlǐ", m: "pada malam hari" },
+      "白天": { p: "báitiān", m: "siang hari" },
+      "八百": { p: "bābǎi", m: "delapan ratus" },
+      "从来没有": { p: "cónglái méiyǒu", m: "tidak pernah sekalipun" },
+      "命运": { p: "mìngyùn", m: "takdir / nasib" },
+      "二十六": { p: "èrshíliù", m: "dua puluh enam" },
+      "建议": { p: "jiànyì", m: "menyarankan / saran" },
+      "一条船": { p: "yī tiáo chuán", m: "sebuah perahu" },
+      "坐船": { p: "zuòchuán", m: "naik perahu" },
+      "大笑": { p: "dàxiào", m: "tertawa terbahak-bahak" },
+      "不用了": { p: "bùyòng le", m: "tidak perlu" },
+      "面子": { p: "miànzi", m: "muka / kehormatan" },
+      "回家": { p: "huíjiā", m: "pulang ke rumah" },
+      "对不起": { p: "duìbuqǐ", m: "merasa bersalah kepada / maaf" },
+      "老人": { p: "lǎorén", m: "orang tua / kakek" },
+      "笑着": { p: "xiàozhe", m: "sambil tersenyum" },
+      "自杀": { p: "zìshā", m: "bunuh diri" },
+      "三十岁": { p: "sānshí suì", m: "usia tiga puluh tahun" },
+      "成为": { p: "chéngwéi", m: "menjadi" },
+      "新的": { p: "xīnde", m: "yang baru" },
+      "朝代": { p: "cháodài", m: "dinasti" },
+      "汉朝": { p: "Hàncháo", m: "Dinasti Han" },
+      "汉语": { p: "Hànyǔ", m: "bahasa Mandarin (bahasa Han)" },
+      "汉字": { p: "Hànzì", m: "aksara Mandarin (aksara Han)" },
+      "汉族": { p: "Hànzú", m: "suku Han" },
+      "从头到尾": { p: "cóngtóu-dàowěi", m: "dari awal sampai akhir" },
+      "免费": { p: "miǎnfèi", m: "gratis" },
+      "阅读": { p: "yuèdú", m: "membaca" },
+      "原文": { p: "yuánwén", m: "teks asli / transkrip" },
+      "感谢": { p: "gǎnxiè", m: "terima kasih" },
+      "下一期": { p: "xià yī qī", m: "episode berikutnya" },
+      "再见": { p: "zàijiàn", m: "sampai jumpa" },
+
+      // Single-character dictionary for complete coverage
+      "的": { p: "de", m: "partikel kepemilikan/keterangan" },
+      "是": { p: "shì", m: "adalah / ya" },
+      "我": { p: "wǒ", m: "saya / aku" },
+      "你": { p: "nǐ", m: "kamu / Anda" },
+      "他": { p: "tā", m: "dia (laki-laki)" },
+      "在": { p: "zài", m: "di / sedang" },
+      "了": { p: "le", m: "partikel lampau/perubahan" },
+      "有": { p: "yǒu", m: "ada / memiliki" },
+      "和": { p: "hé", m: "dan / dengan" },
+      "人": { p: "rén", m: "orang / manusia" },
+      "这": { p: "zhè", m: "ini" },
+      "个": { p: "gè", m: "kata penggolong umum" },
+      "们": { p: "men", m: "akhiran jamak" },
+      "中": { p: "zhōng", m: "tengah / dalam" },
+      "来": { p: "lái", m: "datang" },
+      "上": { p: "shàng", m: "atas / naik" },
+      "大": { p: "dà", m: "besar" },
+      "为": { p: "wèi", m: "untuk / demi" },
+      "国": { p: "guó", m: "negara" },
+      "地": { p: "de", m: "partikel adverbia / tanah" },
+      "到": { p: "dào", m: "sampai / tiba" },
+      "以": { p: "yǐ", m: "dengan / untuk" },
+      "说": { p: "shuō", m: "berkata / berbicara" },
+      "时": { p: "shí", m: "waktu / saat" },
+      "要": { p: "yào", m: "ingin / harus / akan" },
+      "就": { p: "jiù", m: "langsung / maka / sudah" },
+      "出": { p: "chū", m: "keluar" },
+      "会": { p: "huì", m: "akan / bisa" },
+      "可": { p: "kě", m: "dapat / bisa" },
+      "也": { p: "yě", m: "juga" },
+      "对": { p: "duì", m: "terhadap / benar" },
+      "生": { p: "shēng", m: "hidup / lahir" },
+      "能": { p: "néng", m: "bisa / mampu" },
+      "而": { p: "ér", m: "sedangkan / dan" },
+      "子": { p: "zi", m: "anak / akhiran benda" },
+      "那": { p: "nà", m: "itu" },
+      "得": { p: "de", m: "partikel pelengkap / mendapat" },
+      "于": { p: "yú", m: "pada / di" },
+      "着": { p: "zhe", m: "partikel sedang berlangsung" },
+      "下": { p: "xià", m: "bawah / turun" },
+      "自": { p: "zì", m: "diri sendiri" },
+      "之": { p: "zhī", m: "partikel klasik" },
+      "年": { p: "nián", m: "tahun" },
+      "过": { p: "guò", m: "pernah / melewati" },
+      "发": { p: "fā", m: "mengirim / mengeluarkan" },
+      "后": { p: "hòu", m: "setelah / belakang" },
+      "作": { p: "zuò", m: "membuat / bekerja" },
+      "里": { p: "lǐ", m: "di dalam" },
+      "用": { p: "yòng", m: "menggunakan" },
+      "道": { p: "dào", m: "jalan / berkata" },
+      "行": { p: "xíng", m: "berjalan / boleh" },
+      "所": { p: "suǒ", m: "yang" },
+      "然": { p: "rán", m: "demikian" },
+      "家": { p: "jiā", m: "rumah / keluarga" },
+      "种": { p: "zhǒng", m: "jenis" },
+      "事": { p: "shì", m: "hal / perkara" },
+      "成": { p: "chéng", m: "menjadi / berhasil" },
+      "方": { p: "fāng", m: "arah / tempat" },
+      "多": { p: "duō", m: "banyak" },
+      "经": { p: "jīng", m: "melewati" },
+      "么": { p: "me", m: "akhiran tanya" },
+      "去": { p: "qù", m: "pergi" },
+      "法": { p: "fǎ", m: "hukum / cara" },
+      "学": { p: "xué", m: "belajar" },
+      "如": { p: "rú", m: "seperti" },
+      "都": { p: "dōu", m: "semuanya" },
+      "同": { p: "tóng", m: "sama" },
+      "现": { p: "xiàn", m: "sekarang" },
+      "当": { p: "dāng", m: "menjadi / ketika" },
+      "没": { p: "méi", m: "tidak" },
+      "动": { p: "dòng", m: "bergerak" },
+      "面": { p: "miàn", m: "wajah / sisi" },
+      "起": { p: "qǐ", m: "bangkit / mulai" },
+      "看": { p: "kàn", m: "melihat / membaca" },
+      "定": { p: "dìng", m: "menetapkan" },
+      "天": { p: "tiān", m: "hari / langit" },
+      "分": { p: "fēn", m: "membagi" },
+      "还": { p: "hái", m: "masih / mengembalikan" },
+      "进": { p: "jìn", m: "masuk" },
+      "好": { p: "hǎo", m: "baik / bagus" },
+      "小": { p: "xiǎo", m: "kecil" },
+      "部": { p: "bù", m: "bagian" },
+      "其": { p: "qí", m: "itu / nya" },
+      "些": { p: "xiē", m: "beberapa" },
+      "主": { p: "zhǔ", m: "utama / tuan" },
+      "样": { p: "yàng", m: "bentuk / macam" },
+      "理": { p: "lǐ", m: "alasan / mengelola" },
+      "心": { p: "xīn", m: "hati" },
+      "她": { p: "tā", m: "dia (perempuan)" },
+      "本": { p: "běn", m: "asal / buku" },
+      "前": { p: "qián", m: "depan / sebelum" },
+      "开": { p: "kāi", m: "membuka" },
+      "但": { p: "dàn", m: "tetapi" },
+      "因": { p: "yīn", m: "sebab" },
+      "只": { p: "zhǐ", m: "hanya" },
+      "从": { p: "cóng", m: "dari" },
+      "想": { p: "xiǎng", m: "berpikir / ingin" },
+      "实": { p: "shí", m: "nyata" },
+      "日": { p: "rì", m: "hari / matahari" },
+      "军": { p: "jūn", m: "tentara / militer" },
+      "无": { p: "wú", m: "tidak ada" },
+      "意": { p: "yì", m: "maksud" },
+      "力": { p: "lì", m: "tenaga / kekuatan" },
+      "它": { p: "tā", m: "ia (benda/hewan)" },
+      "与": { p: "yǔ", m: "dan / bersama" },
+      "长": { p: "cháng", m: "panjang" },
+      "把": { p: "bǎ", m: "partikel objek / memegang" },
+      "机": { p: "jī", m: "mesin / peluang" },
+      "十": { p: "shí", m: "sepuluh" },
+      "民": { p: "mín", m: "rakyat" },
+      "第": { p: "dì", m: "awalan bilangan bertingkat (ke-)" },
+      "公": { p: "gōng", m: "umum" },
+      "此": { p: "cǐ", m: "ini" },
+      "已": { p: "yǐ", m: "sudah" },
+      "工": { p: "gōng", m: "kerja" },
+      "使": { p: "shǐ", m: "membuat / menggunakan" },
+      "情": { p: "qíng", m: "perasaan / situasi" },
+      "明": { p: "míng", m: "terang / jelas" },
+      "性": { p: "xìng", m: "sifat" },
+      "知": { p: "zhī", m: "tahu" },
+      "全": { p: "quán", m: "seluruh" },
+      "三": { p: "sān", m: "tiga" },
+      "又": { p: "yòu", m: "lagi / kembali" },
+      "关": { p: "guān", m: "menutup / terkait" },
+      "点": { p: "diǎn", m: "titik / sedikit" },
+      "正": { p: "zhèng", m: "sedang / tepat" },
+      "业": { p: "yè", m: "usaha / pekerjaan" },
+      "外": { p: "wài", m: "luar" },
+      "将": { p: "jiāng", m: "akan / jenderal" },
+      "两": { p: "liǎng", m: "dua" },
+      "高": { p: "gāo", m: "tinggi" },
+      "间": { p: "jiān", m: "antara / ruang" },
+      "由": { p: "yóu", m: "oleh / dari" },
+      "问": { p: "wèn", m: "bertanya" },
+      "很": { p: "hěn", m: "sangat" },
+      "最": { p: "zuì", m: "paling" },
+      "重": { p: "zhòng", m: "berat / penting" },
+      "并": { p: "bìng", m: "dan / sekaligus" },
+      "物": { p: "wù", m: "benda / makhluk" },
+      "手": { p: "shǒu", m: "tangan" },
+      "应": { p: "yīng", m: "seharusnya" },
+      "战": { p: "zhàn", m: "perang" },
+      "向": { p: "xiàng", m: "menuju / ke arah" },
+      "头": { p: "tóu", m: "kepala" },
+      "文": { p: "wén", m: "tulisan / bahasa" },
+      "体": { p: "tǐ", m: "tubuh" },
+      "政": { p: "zhèng", m: "politik / pemerintahan" },
+      "美": { p: "měi", m: "indah / cantik" },
+      "相": { p: "xiāng", m: "saling" },
+      "见": { p: "jiàn", m: "bertemu / melihat" },
+      "被": { p: "bèi", m: "di- (partikel pasif)" },
+      "利": { p: "lì", m: "keuntungan" },
+      "什": { p: "shén", m: "apa" },
+      "二": { p: "èr", m: "dua" },
+      "等": { p: "děng", m: "menunggu / dan lain-lain" },
+      "产": { p: "chǎn", m: "menghasilkan" },
+      "或": { p: "huò", m: "atau" },
+      "新": { p: "xīn", m: "baru" },
+      "制": { p: "zhì", m: "membuat / sistem" },
+      "加": { p: "jiā", m: "menambah" },
+      "报": { p: "bào", m: "membalas / koran" },
+      "体": { p: "tǐ", m: "tubuh" },
+      "立": { p: "lì", m: "berdiri / mendirikan" },
+      "员": { p: "yuán", m: "anggota" },
+      "位": { p: "wèi", m: "posisi / kata penggolong orang" },
+      "次": { p: "cì", m: "kali" },
+      "度": { p: "dù", m: "tingkat" },
+      "门": { p: "mén", m: "pintu" },
+      "常": { p: "cháng", m: "sering" },
+      "女": { p: "nǚ", m: "perempuan" },
+      "边": { p: "biān", m: "sisi / tepi" },
+      "被": { p: "bèi", m: "oleh / di-" },
+      "走": { p: "zǒu", m: "berjalan / pergi" },
+      "电": { p: "diàn", m: "listrik" },
+      "四": { p: "sì", m: "empat" },
+      "期": { p: "qī", m: "periode / edisi" },
+      "打": { p: "dǎ", m: "memukul / bertempur" },
+      "少": { p: "shǎo", m: "sedikit" },
+      "万": { p: "wàn", m: "sepuluh ribu" },
+      "死": { p: "sǐ", m: "mati / meninggal" },
+      "一": { p: "yī", m: "satu" },
+      "不": { p: "bù", m: "tidak" },
+      "了": { p: "le", m: "sudah" },
+      "再": { p: "zài", m: "lagi" },
+      "写": { p: "xiě", m: "menulis" },
+      "给": { p: "gěi", m: "memberi / kepada" },
+      "者": { p: "zhě", m: "orang yang" },
+      "上": { p: "shàng", m: "di atas" },
+      "今": { p: "jīn", m: "sekarang / hari ini" },
+      "简": { p: "jiǎn", m: "sederhana" },
+      "单": { p: "dān", m: "tunggal" },
+      "聊": { p: "liáo", m: "mengobrol" },
+      "还": { p: "hái", m: "masih" },
+      "跟": { p: "gēn", m: "dengan / mengikuti" },
+      "干": { p: "gàn", m: "mengerjakan" },
+      "结束": { p: "jiéshù", m: "selesai" },
+      "做": { p: "zuò", m: "melakukan / membuat" },
+      "很": { p: "hěn", m: "sangat" },
+      "名": { p: "míng", m: "nama" },
+      "资": { p: "zī", m: "modal / dana" },
+      "太": { p: "tài", m: "terlalu" },
+      "忙": { p: "máng", m: "sibuk" },
+      "书": { p: "shū", m: "buku" },
+      "岁": { p: "suì", m: "tahun (usia)" },
+      "该": { p: "gāi", m: "seharusnya" },
+      "放": { p: "fàng", m: "menaruh / meletakkan" },
+      "他": { p: "tā", m: "dia" },
+      "读": { p: "dú", m: "membaca" },
+      "谁": { p: "shuí", m: "siapa" },
+      "叫": { p: "jiào", m: "bernama / memanggil" },
+      "千": { p: "qiān", m: "ribu" },
+      "另": { p: "lìng", m: "lain" },
+      "皇": { p: "huáng", m: "kaisar" },
+      "帝": { p: "dì", m: "penguasa / kaisar" },
+      "集": { p: "jí", m: "episode / kumpulan" },
+      "七": { p: "qī", m: "tujuh" },
+      "让": { p: "ràng", m: "menyuruh / membiarkan" },
+      "刚": { p: "gāng", m: "baru saja" },
+      "吴": { p: "Wú", m: "marga Wu" },
+      "广": { p: "Guǎng", m: "luas / Guang" },
+      "陈": { p: "Chén", m: "marga Chen" },
+      "胜": { p: "Shèng", m: "menang / Sheng" },
+      "朝": { p: "cháo", m: "dinasti / menghadap" },
+      "新": { p: "xīn", m: "baru" },
+      "刘": { p: "Liú", m: "marga Liu" },
+      "邦": { p: "Bāng", m: "negara / Bang" },
+      "项": { p: "Xiàng", m: "marga Xiang" },
+      "羽": { p: "Yǔ", m: "bulu / Yu" },
+      "怕": { p: "pà", m: "takut" },
+      "站": { p: "zhàn", m: "berdiri" },
+      "河": { p: "hé", m: "sungai" },
+      "伤": { p: "shāng", m: "luka" },
+      "血": { p: "xuè", m: "darah" },
+      "水": { p: "shuǐ", m: "air" },
+      "王": { p: "wáng", m: "raja" },
+      "远": { p: "yuǎn", m: "jauh" },
+      "马": { p: "mǎ", m: "kuda" },
+      "杀": { p: "shā", m: "membunuh" },
+      "叔": { p: "shū", m: "paman" },
+      "剑": { p: "jiàn", m: "pedang" },
+      "楚": { p: "Chǔ", m: "negara Chu" },
+      "兵": { p: "bīng", m: "prajurit" },
+      "仇": { p: "chóu", m: "dendam" },
+      "够": { p: "gòu", m: "cukup" },
+      "教": { p: "jiāo", m: "mengajar" },
+      "带": { p: "dài", m: "membawa" },
+      "游": { p: "yóu", m: "berwisata" },
+      "比": { p: "bǐ", m: "dibandingkan" },
+      "吓": { p: "xià", m: "menakuti" },
+      "话": { p: "huà", m: "perkataan" },
+      "八": { p: "bā", m: "delapan" },
+      "败": { p: "bài", m: "kalah" },
+      "快": { p: "kuài", m: "cepat" },
+      "数": { p: "shǔ", m: "menghitung / jumlah" },
+      "变": { p: "biàn", m: "berubah" },
+      "活": { p: "huó", m: "hidup" },
+      "找": { p: "zhǎo", m: "mencari" },
+      "五": { p: "wǔ", m: "lima" },
+      "敢": { p: "gǎn", m: "berani" },
+      "害": { p: "hài", m: "takut / mencelakai" },
+      "管": { p: "guǎn", m: "mengurus" },
+      "每": { p: "měi", m: "setiap" },
+      "土": { p: "tǔ", m: "tanah" },
+      "城": { p: "chéng", m: "kota" },
+      "市": { p: "shì", m: "kota / pasar" },
+      "首": { p: "shǒu", m: "kepala / pertama" },
+      "都": { p: "dū", m: "ibu kota" },
+      "拿": { p: "ná", m: "mengambil" },
+      "抓": { p: "zhuā", m: "menangkap" },
+      "送": { p: "sòng", m: "mengantar / menghadiahkan" },
+      "六": { p: "liù", m: "enam" },
+      "像": { p: "xiàng", m: "seperti / mirip" },
+      "月": { p: "yuè", m: "bulan" },
+      "气": { p: "qì", m: "marah / udara" },
+      "笨": { p: "bèn", m: "bodoh" },
+      "东": { p: "dōng", m: "timur" },
+      "西": { p: "xī", m: "barat" },
+      "各": { p: "gè", m: "masing-masing" },
+      "口": { p: "kǒu", m: "mulut / pintu" },
+      "喊": { p: "hǎn", m: "berteriak" },
+      "抢": { p: "qiǎng", m: "merebut" },
+      "穿": { p: "chuān", m: "memakai" },
+      "衣": { p: "yī", m: "baju" },
+      "服": { p: "fú", m: "pakaian" },
+      "老": { p: "lǎo", m: "tua / lama" },
+      "终": { p: "zhōng", m: "akhir" },
+      "久": { p: "jiǔ", m: "lama" },
+      "白": { p: "bái", m: "putih / jelas" },
+      "啊": { p: "a", m: "partikel seru" },
+      "夸": { p: "kuā", m: "memuji" },
+      "界": { p: "jiè", m: "dunia / batas" },
+      "更": { p: "gèng", m: "lebih" },
+      "客": { p: "kè", m: "tamu" },
+      "吃": { p: "chī", m: "makan" },
+      "饭": { p: "fàn", m: "nasi / makanan" },
+      "晚": { p: "wǎn", m: "malam" },
+      "信": { p: "xìn", m: "percaya / surat" },
+      "早": { p: "zǎo", m: "pagi / awal" },
+      "愿": { p: "yuàn", m: "bersedia" },
+      "午": { p: "wǔ", m: "tengah hari" },
+      "喝": { p: "hē", m: "minum" },
+      "酒": { p: "jiǔ", m: "arak / minuman keras" },
+      "休": { p: "xiū", m: "beristirahat" },
+      "息": { p: "xī", m: "bernapas / istirahat" },
+      "逃": { p: "táo", m: "melarikan diri" },
+      "离": { p: "lí", m: "berpisah / meninggalkan" },
+      "悔": { p: "huǐ", m: "menyesal" },
+      "火": { p: "huǒ", m: "api" },
+      "烧": { p: "shāo", m: "membakar" },
+      "宫": { p: "gōng", m: "istana" },
+      "殿": { p: "diàn", m: "aula istana" },
+      "丽": { p: "lì", m: "indah" },
+      "却": { p: "què", m: "namun / justru" },
+      "住": { p: "zhù", m: "tinggal" },
+      "际": { p: "jì", m: "batas / kenyataan" },
+      "真": { p: "zhēn", m: "sungguh / benar" },
+      "吧": { p: "ba", m: "partikel ajakan" },
+      "强": { p: "qiáng", m: "kuat" },
+      "弱": { p: "ruò", m: "lemah" },
+      "条": { p: "tiáo", m: "kata penggolong benda panjang" },
+      "吗": { p: "ma", m: "partikel tanya" },
+      "答": { p: "dá", m: "menjawab" },
+      "质": { p: "zhì", m: "jaminan / sandera" },
+      "接": { p: "jiē", m: "menjemput / menerima" },
+      "唱": { p: "chàng", m: "bernyanyi" },
+      "歌": { p: "gē", m: "lagu" },
+      "音": { p: "yīn", m: "suara / nada" },
+      "乐": { p: "yuè", m: "musik" },
+      "故": { p: "gù", m: "sengaja / lama" },
+      "勇": { p: "yǒng", m: "berani" },
+      "夜": { p: "yè", m: "malam" },
+      "百": { p: "bǎi", m: "ratus" },
+      "追": { p: "zhuī", m: "mengejar" },
+      "船": { p: "chuán", m: "perahu / kapal" },
+      "坐": { p: "zuò", m: "duduk / naik kendaraan" },
+      "笑": { p: "xiào", m: "tertawa / tersenyum" },
+      "回": { p: "huí", m: "kembali" },
+      "字": { p: "zì", m: "huruf / aksara" },
+      "族": { p: "zú", m: "suku / bangsa" },
+      "读": { p: "dú", m: "membaca" },
+      "原": { p: "yuán", m: "asli / sumber" },
+      "谢": { p: "xiè", m: "berterima kasih" }
+    };
+
+    const MAX_WORD_LEN = 6;
+
+    // =========================================================================
+    // 2. PRELOADED EPISODE 98 TRANSCRIPT (SPLIT INTO ~70 COMFORTABLE BLOCKS)
+    // =========================================================================
+    const EPISODE_98 = {
+      videoId: "i6e3QRbMoCQ",
+      title: "第98集：项羽，英雄的悲剧 (Xiang Yu, Tragedi Seorang Pahlawan)",
+      blocks: [
+        { start: 0, end: 18, group: 0, zh: "茶歇中文的听众朋友们，你们好。我是Nathan。你正在收听的是茶歇中文播客。在这里，我们用简单的中文聊有意思的话题。", id: "Halo teman-teman pendengar TeaTime Chinese. Saya Nathan. Kalian sedang mendengarkan podcast TeaTime Chinese. Di sini, kita mengobrol tentang topik menarik dalam bahasa Mandarin yang sederhana." },
+        { start: 18, end: 36, group: 1, zh: "自从上一集节目发布以来，我们收到了很多来自大家的鼓励。一些听众给我们写电子邮件，或者在YouTube，Spotify上评论，欢迎我们的回来。我们会继续努力的。", id: "Sejak episode sebelumnya dirilis, kami menerima banyak dukungan dari kalian semua. Beberapa pendengar mengirim email atau berkomentar di YouTube dan Spotify menyambut kembalinya kami. Kami akan terus berusaha keras." },
+        { start: 36, end: 56, group: 2, zh: "在今天的节目开始之前，我跟大家简单地分享一下，最近，在我的生活里，发生了什么。我还在法国，还在巴黎。最近，我辞去了我的工作。", id: "Sebelum acara hari ini dimulai, saya ingin berbagi cerita singkat tentang apa yang terjadi dalam hidup saya belakangan ini. Saya masih di Prancis, masih di Paris. Baru-baru ini, saya mengundurkan diri dari pekerjaan saya." },
+        { start: 56, end: 78, group: 2, zh: "“辞去一份工作”，意思就是跟老板说“我不干了”，就是结束一份工作的意思。是的，过去的一年我一直在工作，做的是一个很corporate的工作。虽然公司很有名，工资也不错，但是我不太喜欢。", id: "“Mengundurkan diri dari pekerjaan” artinya berkata kepada bos “saya berhenti”, yaitu mengakhiri pekerjaan. Ya, setahun terakhir saya terus bekerja di perusahaan korporat. Walaupun perusahaannya terkenal dan gajinya lumayan, saya kurang menyukainya." },
+        { start: 78, end: 105, group: 2, zh: "因为工作很忙，所以我没有时间看书，没有时间学习语言，也没有时间做播客……我想，我不能再这样继续下去了。我现在二十多岁，应该做一些有意思的事情，一些有意义的事情。", id: "Karena pekerjaan sangat sibuk, saya tidak punya waktu membaca buku, belajar bahasa, maupun membuat podcast... Saya pikir saya tidak bisa terus begini. Sekarang saya berusia dua puluhan, seharusnya melakukan hal-hal yang menarik dan bermakna." },
+        { start: 105, end: 132, group: 2, zh: "所以，我辞去了我的工作。现在，我把大部分时间放在茶歇中文上。其他的时间，我学习语言，画画，看书……", id: "Jadi, saya mengundurkan diri dari pekerjaan saya. Sekarang saya mencurahkan sebagian besar waktu untuk TeaTime Chinese. Waktu lainnya saya gunakan untuk belajar bahasa, menggambar, dan membaca buku..." },
+        { start: 132, end: 162, group: 2, zh: "在我的生活里，有好几个支持我的朋友。比如说，有一个朋友，名字叫常瑞，是他帮助我做了茶歇中文的网站。跟我一起做《茶歇新闻》的文嘉也回来了。我们一起努力，希望把茶歇中文做得越来越好。", id: "Dalam hidup saya, ada beberapa teman yang mendukung saya. Misalnya, seorang teman bernama Chang Rui yang membantu membuat situs web TeaTime Chinese. Wen Jia yang memandu TeaTime News bersama saya juga sudah kembali. Kami berusaha bersama agar TeaTime Chinese semakin baik." },
+        { start: 190, end: 215, group: 3, zh: "在今天的节目里，我想跟大家分享一个中国的历史人物。最近，我读了一本关于他的书，觉得特别有意思，所以想跟你分享。这个人是谁呢？他的名字叫项羽。他生活在两千年前的中国。", id: "Dalam episode hari ini, saya ingin berbagi tentang seorang tokoh sejarah Tiongkok. Baru-baru ini saya membaca buku tentang dirinya dan merasa sangat menarik, jadi ingin membagikannya. Siapa dia? Namanya Xiang Yu. Ia hidup di Tiongkok dua ribu tahun lalu." },
+        { start: 215, end: 245, group: 4, zh: "在节目开始之前，我想简单地给你介绍一下，他是谁。如果要介绍项羽，那么必须说到另一个人，那就是秦始皇。你还记得秦始皇是谁吗？在播客的第68集，69集里，我们讲过秦始皇的一生。", id: "Sebelum cerita dimulai, saya ingin memperkenalkan secara singkat siapa dia. Jika membahas Xiang Yu, kita wajib menyebut orang lain, yaitu Qin Shi Huang. Masih ingat siapa Qin Shi Huang? Di episode 68 dan 69 kita pernah membahas riwayat hidupnya." },
+        { start: 245, end: 280, group: 4, zh: "秦始皇是第一个中国的皇帝，第一个emperor。他把七个小国家变成了一个大国家。秦始皇很厉害，但是他也很残暴，也很cruel。他让中国人做很多很多的工作。很多人不喜欢他。", id: "Qin Shi Huang adalah kaisar pertama Tiongkok. Ia menyatukan tujuh negara kecil menjadi satu negara besar. Qin Shi Huang sangat hebat, tetapi juga sangat kejam. Ia memaksa rakyat bekerja sangat berat sehingga banyak orang tidak menyukainya." },
+        { start: 280, end: 315, group: 4, zh: "秦始皇刚刚死，就有人开始起义，开始revolution。最开始起义的两个人，名字叫陈胜和吴广。在等会的节目里，你还会听到这两个人的名字。陈胜和吴广。他们一起反对秦朝的政府。", id: "Begitu Qin Shi Huang wafat, orang-orang mulai memberontak. Dua orang pertama yang memulai pemberontakan bernama Chen Sheng dan Wu Guang. Nanti kalian akan mendengar nama mereka lagi. Mereka bersama-sama melawan pemerintah Dinasti Qin." },
+        { start: 315, end: 348, group: 5, zh: "不过最后，陈胜和吴广还是失败了。两个新的力量继续推翻秦朝的政府，继续overthrow秦朝的政府。这两个力量就是两个人。他们的名字是刘邦和项羽。今天，我们给大家介绍的，就是项羽的一生。", id: "Namun pada akhirnya, Chen Sheng dan Wu Guang tetap gagal. Dua kekuatan baru melanjutkan perjuangan menggulingkan Dinasti Qin. Kedua kekuatan itu adalah dua tokoh bernama Liu Bang dan Xiang Yu. Hari ini kita akan membahas kehidupan Xiang Yu." },
+        { start: 348, end: 382, group: 6, zh: "如果刚才这么多名字让你头疼的话，不要担心。在节目里，我们会用最简单的中文给你讲故事。我们主要讲的是项羽的故事。你只需要记住一件事情，那就是：项羽最大的敌人，最大的enemy，叫刘邦。", id: "Jika nama-nama tadi membuatmu pusing, jangan khawatir. Kami akan bercerita dengan bahasa Mandarin yang paling sederhana. Fokus utama kita adalah kisah Xiang Yu. Kamu cukup mengingat satu hal: musuh terbesar Xiang Yu bernama Liu Bang." },
+        { start: 382, end: 406, group: 7, zh: "我们长话短说，开始讲故事。你准备好了吗？", id: "Singkat cerita, mari kita mulai kisahnya. Apakah kamu sudah siap?" },
+        { start: 406, end: 432, group: 8, zh: "项羽站在河边。他受伤了。身上有很多血。他看着河水的另一边。河水的另一边是哪里？是他的家。", id: "Xiang Yu berdiri di tepi sungai. Ia terluka dan tubuhnya berlumuran darah. Ia memandang ke seberang sungai. Ada apa di seberang sungai? Itulah kampung halamannya." },
+        { start: 432, end: 462, group: 8, zh: "在那里，项羽是国王。在那里，有他的家人。在那里，有支持他的人。远处，我们听见马蹄声。那是刘邦的军队要来了。项羽知道，刘邦的军队来，是想杀死他。他看着河水，开始想自己的一生。他想到了他的小时候。", id: "Di sana Xiang Yu adalah raja, ada keluarganya, dan orang-orang yang mendukungnya. Dari kejauhan terdengar derap kuda pasukan Liu Bang yang datang untuk membunuhnya. Sambil menatap air sungai, ia mengenang hidupnya sejak masa kecil." },
+        { start: 462, end: 492, group: 9, zh: "小时候，他跟叔叔学习剑术。剑术就是怎么用剑，怎么用sword。项羽学习的时候，很不认真。叔叔不高兴，对他说：你知道你的爷爷是谁吗？你知道我们以前是什么国家吗？", id: "Sewaktu kecil, ia belajar ilmu pedang dari pamannya. Saat berlatih, Xiang Yu tidak serius. Pamannya tidak senang dan berkata: Tahukah kamu siapa kakekmu? Tahukah kamu negara apa kita dahulu?" },
+        { start: 492, end: 525, group: 9, zh: "我们以前是楚国人。你的爷爷是楚国最有名的士兵。秦始皇的军队来的时候，是你的爷爷很努力地保护了楚国。现在楚国没有了。你是爷爷的孙子，应该好好学习，以后为楚国报仇，为楚国revenge。", id: "Dahulu kita adalah rakyat negara Chu. Kakekmu adalah jenderal paling terkenal di Chu yang berjuang melindungi Chu saat pasukan Qin menyerang. Kini Chu telah tiada. Sebagai cucunya, kamu harus belajar sungguh-sungguh untuk membalas dendam bagi negara Chu." },
+        { start: 525, end: 558, group: 9, zh: "项羽听了，说：是的，我想为爷爷报仇，为楚国报仇，但是学习剑术还不够。学习剑术，我只能打一个人。我不想打一个人。我想打一万个人。他的叔叔听了，很吃惊，于是教他看书，教他怎么打仗，怎么带领一个军队。", id: "Xiang Yu menjawab: Ya, saya ingin membalas dendam bagi kakek dan negara Chu, tetapi ilmu pedang saja tidak cukup karena hanya bisa melawan satu orang. Saya ingin melawan sepuluh ribu orang. Pamannya terkejut, lalu mengajarinya membaca buku strategi perang dan memimpin pasukan." },
+        { start: 585, end: 615, group: 10, zh: "项羽二十二岁这一年，有一天，一个朋友告诉他：秦始皇来了！原来，秦始皇旅游，来到了项羽生活的地方。项羽出来，远远地看见秦始皇。", id: "Pada usia dua puluh dua tahun, suatu hari seorang teman memberi tahu Xiang Yu: Qin Shi Huang datang! Ternyata Qin Shi Huang sedang melakukan perjalanan ke daerah tempat tinggal Xiang Yu. Xiang Yu keluar dan melihatnya dari kejauhan." },
+        { start: 615, end: 642, group: 10, zh: "他对身边的朋友说：这个秦始皇，看起来一点也不厉害。他为什么是中国的皇帝？要是我是皇帝，肯定比他好。他的朋友听了，吓死了，让他不要再说话了。", id: "Ia berkata kepada temannya: Qin Shi Huang ini kelihatannya tidak hebat sama sekali. Mengapa ia bisa menjadi kaisar Tiongkok? Jika saya kaisarnya, pasti jauh lebih baik darinya. Temannya ketakutan setengah mati dan menyuruhnya diam." },
+        { start: 642, end: 672, group: 11, zh: "一年后，秦始皇就死了。他的儿子当了新皇帝。这时候，两个人开始起义。他们的名字是陈胜和吴广。越来越多的人加入他们的军队。他们和秦朝打仗。他们想要推翻秦朝的政府。", id: "Setahun kemudian, Qin Shi Huang wafat dan putranya menjadi kaisar baru. Saat itu, dua orang bernama Chen Sheng dan Wu Guang memulai pemberontakan. Semakin banyak orang bergabung melawan dan ingin menggulingkan Dinasti Qin." },
+        { start: 672, end: 705, group: 11, zh: "项羽的叔叔听了，说：我们报仇的时间到了。他们从老家找了八千个人，加入起义。项羽也加入了叔叔的起义。刚开始，他们非常厉害，一直打败秦朝的军队。很快，人数从八千变成了八万。但是秦朝的军队人多。一年后，他们就打败了项羽的叔叔。项羽的叔叔死了。", id: "Paman Xiang Yu berkata: Waktu pembalasan dendam kita telah tiba. Mereka menghimpun delapan ribu pemuda dari kampung halaman dan bergabung dalam pemberontakan. Awalnya mereka terus menang hingga pasukan membesar menjadi delapan puluh ribu, tetapi setahun kemudian pasukan Qin mengalahkan dan menewaskan pamannya." },
+        { start: 725, end: 755, group: 12, zh: "项羽的叔叔活着的时候，曾经找到过楚国国王的家人，楚国的royal family。以前他们是国王的家人，但是现在都是普通人。这家人有一个小朋友。项羽的叔叔说：这个小朋友应该是楚国的国王。我们应该为他打仗，为楚国打仗！", id: "Semasa hidupnya, paman Xiang Yu pernah menemukan keluarga kerajaan Chu yang kini hidup sebagai rakyat biasa. Di keluarga itu ada seorang anak kecil. Sang paman berkata: Anak ini seharusnya menjadi Raja Chu, kita harus berperang untuknya dan negara Chu!" },
+        { start: 755, end: 790, group: 12, zh: "现在叔叔死了，项羽继续为这个小国王打仗。项羽很厉害，有一次，他用五万个士兵，打败了秦朝四十万士兵。你想想看，这就相当于一个人打败了八个人。", id: "Setelah pamannya gugur, Xiang Yu terus berperang demi raja muda itu. Xiang Yu sangat tangguh; suatu kali ia mengalahkan empat ratus ribu prajurit Qin hanya dengan lima puluh ribu prajurit—setara satu orang mengalahkan delapan orang." },
+        { start: 790, end: 818, group: 12, zh: "项羽走在路上的时候，没有人敢看他，因为大家都害怕他。项羽的军队不管走到哪里，秦朝的军队都投降。项羽担心秦朝的军队不是真的投降，所以每次都会杀死已经投降的士兵。", id: "Saat Xiang Yu berjalan di jalan, tak seorang pun berani menatapnya karena takut. Ke mana pun pasukannya pergi, tentara Qin selalu menyerah. Namun karena khawatir mereka tidak sungguh-sungguh menyerah, Xiang Yu selalu membunuh prajurit yang telah menyerah." },
+        { start: 827, end: 862, group: 13, zh: "项羽为楚国打仗，为他的小国王打仗。他也想要自己的土地。他想要自己的城市。那时候，中国的首都是咸阳。这个城市今天还在。楚国的小国王对大家说：你们谁能打败秦朝，拿到首都咸阳，抓到秦始皇的儿子，那么我就把咸阳这个城市送给他。", id: "Xiang Yu berperang demi Chu dan raja mudanya, tetapi ia juga menginginkan wilayah sendiri. Saat itu ibu kota Tiongkok adalah Xianyang. Raja muda Chu bersabda: Siapa saja yang berhasil mengalahkan Qin, merebut ibu kota Xianyang, dan menangkap putra Qin Shi Huang, akan dihadiahi kota Xianyang." },
+        { start: 862, end: 892, group: 13, zh: "项羽听了，当然想要咸阳。他最不喜欢秦朝。他心里只想为自己的楚国报仇，为家人报仇。", id: "Mendengar itu, Xiang Yu tentu menginginkan Xianyang. Ia sangat membenci Dinasti Qin dan di dalam hatinya hanya ingin membalaskan dendam negara Chu serta keluarganya." },
+        { start: 892, end: 922, group: 14, zh: "这时候，项羽二十六岁。他带着自己的军队朝咸阳走。他心想：马上就能进入咸阳，这个城市就是自己的了。虽然那里肯定会有秦朝的军队，但是他们都不是项羽的敌人。", id: "Saat itu Xiang Yu berusia dua puluh enam tahun. Ia memimpin pasukannya menuju Xianyang sambil berpikir: Sebentar lagi saya akan memasuki Xianyang dan kota ini menjadi milik saya; pasukan Qin pasti bukan tandingan saya." },
+        { start: 922, end: 952, group: 14, zh: "快到了。项羽看见前面有一些士兵，但是看起来不像是秦朝的士兵。从那里走来一个士兵，对他说：项羽，你不可以进入咸阳。项羽说为什么？", id: "Hampir tiba, Xiang Yu melihat beberapa prajurit di depan yang tampaknya bukan tentara Qin. Seorang prajurit berjalan menghampirinya dan berkata: Xiang Yu, Anda tidak boleh memasuki Xianyang. Xiang Yu bertanya: Mengapa?" },
+        { start: 952, end: 977, group: 14, zh: "那个士兵说：你没有听说吗？两个月前，刘邦已经进入了咸阳。现在，这个城市是他的了。项羽听了，很生气，说：刘邦是一个笨蛋。他怎么可能比我先到咸阳呢？我要杀死他！", id: "Prajurit itu menjawab: Apakah Anda belum dengar? Dua bulan lalu Liu Bang sudah memasuki Xianyang, kini kota ini miliknya. Xiang Yu sangat murka dan berkata: Liu Bang itu orang bodoh, mana mungkin ia tiba lebih dulu dariku? Akan kubunuh dia!" },
+        { start: 977, end: 1005, group: 15, zh: "听众朋友，我们现在就来看看。刘邦这个人是谁？刘邦比项羽大四岁。秦始皇死后，刘邦也加入了起义。他东边打打，西边打打。后来也加入了项羽叔叔的军队。", id: "Teman-teman pendengar, mari kita lihat siapa sebenarnya Liu Bang. Liu Bang lebih tua empat tahun dari Xiang Yu. Setelah Qin Shi Huang wafat, Liu Bang juga ikut memberontak dan kemudian bergabung dalam pasukan paman Xiang Yu." },
+        { start: 1005, end: 1035, group: 16, zh: "项羽的叔叔死后，刘邦也为小国王打仗。当小国王跟大家说“谁先进入咸阳，就把咸阳送给他”的时候，项羽在，刘邦也在。那时候，他们还是好朋友。他们各自带着自己的军队打秦朝。", id: "Setelah paman Xiang Yu gugur, Liu Bang juga bertempur demi raja muda Chu. Ketika raja muda menjanjikan Xianyang bagi yang pertama masuk, baik Xiang Yu maupun Liu Bang ada di sana. Saat itu mereka masih berteman baik dan masing-masing memimpin pasukan menyerang Qin." },
+        { start: 1035, end: 1068, group: 17, zh: "现在，项羽带着自己的军队，站在咸阳门口。他对着里面大喊：刘邦，你给我出来！项羽想要跟刘邦打仗。他想要抢回咸阳。门开了，刘邦来了。他穿着普通的衣服。身边也没有士兵。他来到项羽面前，说：老朋友，你终于来了！我在这里等你等了好久了。", id: "Kini Xiang Yu berdiri bersama pasukannya di gerbang Xianyang dan berteriak: Liu Bang, keluar kau! Ia ingin bertempur merebut kembali Xianyang. Gerbang terbuka, Liu Bang keluar mengenakan pakaian biasa tanpa pengawal dan berkata: Sahabat lama, akhirnya kau tiba! Aku sudah menunggumu lama sekali." },
+        { start: 1068, end: 1105, group: 18, zh: "项羽不明白，说：什么？你在等我？刘邦说：是啊！我自己知道，你比我厉害。我也不知道自己怎么打败咸阳的。现在，咸阳已经投降了，秦始皇的儿子也在我手里。我把咸阳送给你吧。你比我厉害。你应该拥有咸阳。", id: "Xiang Yu bingung: Apa? Kau menungguku? Liu Bang menjawab: Benar! Aku tahu kau jauh lebih hebat dariku. Entah bagaimana aku bisa menaklukkan Xianyang. Kini Xianyang sudah menyerah dan putra Qin Shi Huang ada di tanganku. Kuserahkan Xianyang kepadamu, kaulah yang berhak memilikinya." },
+        { start: 1105, end: 1138, group: 19, zh: "项羽一听，心里真高兴。他最喜欢别人夸自己。他一直觉得自己就是世界上最厉害的人。现在，听见刘邦这么一说，还把咸阳送给自己，就更开心了。他说：刘邦，你不用这么客气。我们明天一起吃饭吧。我们是好朋友，应该庆祝这场胜利。", id: "Mendengar itu, hati Xiang Yu sangat senang karena ia paling suka dipuji dan selalu merasa dirinyalah orang terhebat di dunia. Ia berkata: Liu Bang, jangan sungkan begitu. Besok mari kita makan bersama merayakan kemenangan ini sebagai sahabat." },
+        { start: 1138, end: 1175, group: 20, zh: "晚上，项羽的朋友们都对项羽说：项羽，你不要相信刘邦。他早上跟你说那些话，是怕你杀了他。明天你吃饭的时候，一定要用这个机会杀死刘邦。不然以后，我们就有大问题了！", id: "Malam harinya, para penasihat Xiang Yu memperingatkan: Jangan percaya pada Liu Bang, ia berkata demikian tadi pagi karena takut kau membunuhnya. Besok saat jamuan makan, manfaatkan kesempatan itu untuk membunuhnya, kalau tidak kelak kita akan mendapat masalah besar!" },
+        { start: 1175, end: 1205, group: 20, zh: "项羽说：我为什么要杀他？你看看刘邦，他愿意把咸阳送给我。这说明什么？这说明他害怕我。他是一个笨蛋。他怎么会是大问题？", id: "Xiang Yu menjawab: Mengapa aku harus membunuhnya? Lihatlah, ia rela menyerahkan Xianyang kepadaku, itu tandanya ia takut padaku. Ia hanyalah orang bodoh, mana mungkin menjadi masalah besar?" },
+        { start: 1205, end: 1245, group: 20, zh: "第二天中午，项羽和刘邦一起吃了饭。吃完饭，刘邦说：项羽啊，我的老朋友，我喝酒喝得有点多了，先去休息一会，等会我们再聊天。项羽等啊等啊，等了好久，刘邦还是没回来。这时候，别人告诉他：刘邦已经逃走了。他已经离开了咸阳。这时候，项羽才后悔，没有杀死刘邦。", id: "Keesokan siangnya mereka makan bersama. Seusai makan, Liu Bang berkata: Sahabatku Xiang Yu, aku agak kebanyakan minum arak, izin beristirahat sebentar. Xiang Yu menunggu lama sekali, tetapi Liu Bang tak kunjung kembali. Ternyata Liu Bang sudah melarikan diri meninggalkan Xianyang. Barulah Xiang Yu menyesal tidak membunuhnya." },
+        { start: 1245, end: 1298, group: 21, zh: "不过，既然已经来到咸阳了，就要给叔叔，爷爷报仇。他杀死了秦始皇的儿子，用大火烧了秦朝的宫殿，秦朝的palace。大火烧了三个月，把秦朝美丽的宫殿全都烧没了。项羽很高兴。他给家人报了仇，但是咸阳的人们却不喜欢项羽。他们觉得，项羽是第二个秦始皇。", id: "Namun karena sudah berada di Xianyang, ia pun membalaskan dendam paman dan kakeknya dengan membunuh putra Qin Shi Huang serta membakar habis istana megah Dinasti Qin selama tiga bulan. Xiang Yu puas, tetapi rakyat Xianyang justru tidak menyukainya dan menganggapnya sebagai Qin Shi Huang kedua." },
+        { start: 1298, end: 1330, group: 22, zh: "项羽住在咸阳，觉得自己就是一个皇帝。他说：我们以前一直听这个小国王的话，但是实际上，他什么也没有做。真正打败秦朝的，是我们。我们应该做国王。大家都说：好的。", id: "Tinggal di Xianyang, Xiang Yu merasa dirinya bak kaisar. Ia berkata: Selama ini kita menuruti raja muda itu, padahal ia tidak berbuat apa-apa. Yang benar-benar mengalahkan Qin adalah kita, kitalah yang seharusnya menjadi raja. Semua orang pun setuju." },
+        { start: 1330, end: 1368, group: 23, zh: "于是，项羽把中国分成很多个小地方，送给他的朋友们。他还把三个城市送给了刘邦。但是刘邦不高兴，他觉得三个城市太少了。他心里想：明明是我把咸阳送给了项羽，为什么要听他的话呢？但是他知道项羽厉害，所以不敢反对项羽。", id: "Maka Xiang Yu membagi Tiongkok menjadi banyak wilayah kecil untuk teman-temannya, dan memberi Liu Bang tiga kota. Liu Bang tidak senang karena merasa terlalu sedikit dan berpikir: Jelas-jelas aku yang menyerahkan Xianyang kepadanya, mengapa harus tunduk padanya? Namun ia belum berani melawan." },
+        { start: 1368, end: 1396, group: 24, zh: "项羽担心有的人还是会支持楚国的小国王，于是把他送到了一个很偏远的地方，然后杀了他。很多人对这件事情不满意。他们觉得，不应该杀死这个小国王。", id: "Khawatir masih ada orang yang mendukung raja muda Chu, Xiang Yu mengirimnya ke tempat terpencil lalu membunuhnya. Banyak orang tidak puas karena menganggap raja muda itu tidak seharusnya dibunuh." },
+        { start: 1396, end: 1435, group: 25, zh: "刘邦听说了小国王的死，说：现在就是我们打败项羽的机会。他找到了好几个不喜欢项羽的人。他们一起打项羽。项羽的国家叫楚。刘邦的国家叫汉。楚和汉两个国家打了四年的仗。刘邦的军队越来越强。项羽的军队越来越弱。", id: "Mendengar kematian raja muda, Liu Bang berkata: Inilah kesempatan kita mengalahkan Xiang Yu. Ia menghimpun orang-orang yang membenci Xiang Yu untuk menyerangnya. Negara Xiang Yu bernama Chu, sedangkan negara Liu Bang bernama Han. Perang Chu-Han berlangsung empat tahun; pasukan Liu Bang makin kuat, sementara pasukan Xiang Yu makin lemah." },
+        { start: 1435, end: 1487, group: 25, zh: "这时候，项羽问刘邦：以前我们是好朋友，为什么现在不能当朋友呢？你的国家和我的国家之间是一条河。以后，你在你的国家。我在我的国家。我们不打仗了，好吗？刘邦说好的。刘邦答应了项羽，这是因为刘邦的家人那时候在项羽的手里做人质，做hostage。项羽为了表示自己真的不想打仗了，就把刘邦的家人还给了刘邦。", id: "Xiang Yu lalu bertanya kepada Liu Bang: Dahulu kita sahabat, mengapa sekarang tidak? Negara kita dipisahkan oleh sungai; mari berdamai dan berhenti berperang. Liu Bang menyetujuinya karena keluarganya sedang disandera Xiang Yu. Untuk membuktikan niat damainya, Xiang Yu mengembalikan keluarga Liu Bang." },
+        { start: 1487, end: 1518, group: 26, zh: "刘邦接到了家人，很快带着军队打项羽。项羽一点准备也没有做，所以一直被刘邦打败。项羽的很多老朋友都投降了。", id: "Setelah menerima kembali keluarganya, Liu Bang segera memimpin pasukan menyerang Xiang Yu. Karena sama sekali tidak bersiap, Xiang Yu terus-menerus dikalahkan dan banyak sahabat lamanya pun menyerah." },
+        { start: 1518, end: 1555, group: 27, zh: "有一天晚上，项羽正在喝酒。他很伤心。他本来以为不打仗了，没想到刘邦会来打他。现在他有十万个人，而刘邦有六十万人。他知道，很难像以前打秦朝那样，一个人打八个人了，因为以前秦朝的军队很弱，而刘邦的军队很强。", id: "Suatu malam, Xiang Yu minum arak dengan hati sedih. Ia semula mengira perang telah usai, tak menyangka Liu Bang akan menyerangnya. Kini ia hanya memiliki seratus ribu prajurit melawan enam ratus ribu pasukan Liu Bang yang jauh lebih kuat." },
+        { start: 1555, end: 1592, group: 27, zh: "他正在喝酒，突然听见有人唱歌。歌声来自刘邦的军队。他一听，原来音乐是楚国的音乐。他想，刘邦的军队里为什么会有人唱楚国的歌呢？难道，楚国人都已经投降，加入刘邦的军队了吗？他更伤心了。", id: "Saat sedang minum, tiba-tiba terdengar suara nyanyian dari arah pasukan Liu Bang—ternyata lagu kampung halaman Chu. Ia berpikir, mengapa ada yang menyanyikan lagu Chu di kubu Liu Bang? Mungkinkah orang-orang Chu sudah menyerah dan bergabung dengan Liu Bang? Ia pun semakin sedih." },
+        { start: 1592, end: 1628, group: 27, zh: "其实，刘邦故意让人唱楚国的歌曲，想让楚国的士兵没有打仗的勇气。在项羽的军队里，很多士兵听见老家楚国的音乐，都不想打仗了。很多人夜里逃走了。白天，项羽数了数，身边还有八百个人。", id: "Sebenarnya, Liu Bang sengaja menyuruh prajuritnya menyanyikan lagu-lagu Chu untuk meruntuhkan semangat tempur tentara Chu. Banyak prajurit Xiang Yu yang merindukan kampung halaman melarikan diri pada malam hari. Keesokan paginya, hanya tersisa delapan ratus orang di sisi Xiang Yu." },
+        { start: 1628, end: 1662, group: 27, zh: "项羽对他们说：我从开始打仗到现在，从来没有被打败过。今天打败我的不是刘邦，而是命运，而是destiny。他们逃走。刘邦的军队来追他们。有的人死了。有的人逃了。最后，项羽来到了一条河边。这时候，身边只有二十六个人。", id: "Xiang Yu berkata kepada mereka: Sejak mulai berperang hingga kini aku tak pernah kalah; yang mengalahkanku hari ini bukanlah Liu Bang, melainkan takdir. Mereka melarikan diri dikejar pasukan Liu Bang hingga akhirnya Xiang Yu tiba di tepi sungai dengan hanya dua puluh enam orang tersisa." },
+        { start: 1662, end: 1695, group: 28, zh: "有人建议项羽，说：项羽，你看，河边有一条船。我们快坐船吧。河的那一边是我们楚国的土地。河的那一边，还有很多人支持你。我们可以好好休息，好好准备，有一天再回来报仇。项羽大笑，他说，不用了。", id: "Seseorang menyarankan: Lihat, ada perahu di tepi sungai. Mari menyeberang ke tanah Chu di seberang sana, masih banyak rakyat yang mendukungmu sehingga kita bisa bersiap membalas dendam kelak. Xiang Yu tertawa terbahak-bahak dan berkata: Tidak perlu." },
+        { start: 1695, end: 1726, group: 29, zh: "项羽说：以前，我带着大家来打仗。今天，大家都死了，我怎么能有面子回家呢？我对不起大家。他看见身边有一个老人，于是对他说：这是我的马，它跟我打了很多仗。我不想杀死它，所以送给你。", id: "Xiang Yu berkata: Dahulu aku membawa semua pemuda kampung halaman pergi berperang; kini mereka semua gugur, mana mungkin aku punya muka pulang menemui keluarga mereka? Ia melihat seorang tetua di dekatnya lalu berkata: Ini kudaku yang telah menemaniku berperang berkali-kali; aku tak tega membunuhnya, jadi kuberikan padamu." },
+        { start: 1726, end: 1756, group: 30, zh: "这时候，刘邦的军队来了。项羽看着他们，笑着说：我听说刘邦想要我的头，那今天我就送给你们吧。然后他就自杀了。项羽死的时候，只有三十岁。", id: "Saat itu pasukan Liu Bang tiba. Xiang Yu menatap mereka sambil tersenyum dan berkata: Kudengar Liu Bang menginginkan kepalaku, hari ini kuberikan kepada kalian. Lalu ia mengakhiri hidupnya sendiri pada usia tiga puluh tahun." },
+        { start: 1756, end: 1785, group: 31, zh: "两个月后，刘邦成为中国的皇帝。中国进入一个新的朝代，汉朝。今天，我们说“汉语”，写“汉字”，我们是“汉族”人，意思就是说：我们说的是汉朝的语言，写的是汉朝的字。我们是汉朝的人。", id: "Dua bulan kemudian, Liu Bang menjadi kaisar Tiongkok dan dimulailah dinasti baru, Dinasti Han. Hingga hari ini kita menyebut bahasa Mandarin sebagai “Hanyu”, menulis aksara “Hanzi”, dan dikenal sebagai suku “Han” yang berakar dari Dinasti Han." },
+        { start: 1785, end: 1825, group: 32, zh: "这就是项羽的一生。今天的节目很长。我本来在想，要不要分成两集节目给大家讲故事。最后，还是觉得，用一集节目，从头到尾给你讲项羽的一生会更好。可以讲的还有很多。我会在Patreon上跟大家分享两个关于项羽的故事。欢迎你去Patreon上看看。当然，我们也欢迎你去茶歇中文的网站上，免费阅读播客的原文。", id: "Itulah riwayat hidup Xiang Yu. Episode hari ini cukup panjang. Semula saya berpikir untuk membaginya menjadi dua episode, tetapi akhirnya merasa lebih baik menceritakannya utuh dari awal hingga akhir dalam satu episode. Kalian juga dapat membaca transkrip asli podcast ini secara gratis di situs web TeaTime Chinese." },
+        { start: 1825, end: 1855, group: 33, zh: "感谢你收听这一集的茶歇中文播客。我们下一期节目再见。", id: "Terima kasih telah mendengarkan episode podcast TeaTime Chinese kali ini. Sampai jumpa di episode berikutnya." }
+      ]
+    };
+
+    // =========================================================================
+    // 3. SAFE STORAGE & APPLICATION STATE
+    // =========================================================================
+    const memStorage = {};
+    function safeGetStorage(key) {
+      try {
+        return window.localStorage.getItem(key);
+      } catch (e) {
+        return memStorage[key] || null;
+      }
+    }
+    function safeSetStorage(key, val) {
+      try {
+        window.localStorage.setItem(key, val);
+      } catch (e) {
+        memStorage[key] = val;
+      }
+    }
+
+    let state = {
+      videoId: EPISODE_98.videoId,
+      title: EPISODE_98.title,
+      blocks: JSON.parse(JSON.stringify(EPISODE_98.blocks)),
+      showPinyin: true,
+      paragraphMode: false,
+      showAllId: false,
+      openIdMap: {},
+      vocab: [],
+      selectedWord: null,
+      fcIndex: 0,
+      fcFlipped: false,
+      audioSource: "youtube", // "youtube" | "local" | "tts"
+      activeBlockIdx: -1,
+      autoScroll: true,
+      loopBlock: false,
+      showMiniVideo: false,
+      ytReady: false,
+      ytUseDirectIframe: false,
+      ytPlaying: false,
+      ttsChainRunning: false,
+      ttsChainIdx: 0
+    };
+
+    try {
+      const savedVocab = safeGetStorage("dudu_reader_vocab_v2");
+      if (savedVocab) {
+        const parsed = JSON.parse(savedVocab);
+        if (Array.isArray(parsed)) state.vocab = parsed;
+      }
+    } catch (e) {
+      state.vocab = [];
+    }
+
+    let ytPlayer = null;
+    let ytTimer = null;
+
+    // =========================================================================
+    // 4. CHINESE LONGEST-MATCH TOKENIZER & HTML ESCAPER
+    // =========================================================================
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function isChineseChar(ch) {
+      const code = ch.charCodeAt(0);
+      return code >= 0x4E00 && code <= 0x9FFF;
+    }
+
+    function tokenizeChinese(text) {
+      const tokens = [];
+      let i = 0;
+      while (i < text.length) {
+        const ch = text[i];
+        if (isChineseChar(ch)) {
+          let matched = null;
+          let matchedLen = 1;
+          const maxLen = Math.min(MAX_WORD_LEN, text.length - i);
+          for (let len = maxLen; len >= 1; len--) {
+            const sub = text.slice(i, i + len);
+            if (DICT[sub]) {
+              matched = sub;
+              matchedLen = len;
+              break;
+            }
+          }
+          if (matched) {
+            tokens.push({ type: "word", text: matched, entry: DICT[matched] });
+            i += matchedLen;
+          } else {
+            tokens.push({
+              type: "word",
+              text: ch,
+              entry: { p: "•", m: "Karakter Mandarin (klik untuk simpan)" }
+            });
+            i += 1;
+          }
+        } else {
+          // Group contiguous ASCII letters/numbers or single punctuation
+          if (/[A-Za-z0-9]/.test(ch)) {
+            let j = i + 1;
+            while (j < text.length && /[A-Za-z0-9]/.test(text[j])) j++;
+            tokens.push({ type: "latin", text: text.slice(i, j) });
+            i = j;
+          } else {
+            tokens.push({ type: "punct", text: ch });
+            i += 1;
+          }
+        }
+      }
+      return tokens;
+    }
+
+    function getDisplayBlocks() {
+      if (!state.paragraphMode) return state.blocks;
+      const grouped = [];
+      const map = new Map();
+      state.blocks.forEach((b) => {
+        const gKey = b.group !== undefined ? b.group : 0;
+        if (!map.has(gKey)) {
+          const item = {
+            start: b.start,
+            end: b.end,
+            group: gKey,
+            zh: b.zh,
+            id: b.id
+          };
+          map.set(gKey, item);
+          grouped.push(item);
+        } else {
+          const existing = map.get(gKey);
+          existing.end = b.end;
+          existing.zh += b.zh;
+          existing.id += " " + b.id;
+        }
+      });
+      return grouped;
+    }
+
+    // =========================================================================
+    // 5. RENDER READER, VOCABULARY & INSPECTOR
+    // =========================================================================
+    function formatSeconds(sec) {
+      if (typeof sec !== "number" || isNaN(sec)) return "00:00";
+      const s = Math.max(0, Math.floor(sec));
+      const m = Math.floor(s / 60);
+      const r = s % 60;
+      return String(m).padStart(2, "0") + ":" + String(r).padStart(2, "0");
+    }
+
+    function isWordSaved(hanzi) {
+      return state.vocab.some((v) => v.hanzi === hanzi);
+    }
+
+    function renderReader() {
+      const listEl = document.getElementById("reader-list");
+      const blocks = getDisplayBlocks();
+      let html = "";
+
+      blocks.forEach((block, idx) => {
+        const tokens = tokenizeChinese(block.zh);
+        let zhHtml = "";
+        tokens.forEach((tok) => {
+          if (tok.type === "word") {
+            const savedClass = isWordSaved(tok.text) ? " is-saved" : "";
+            const rtText = tok.entry.p === "•" ? "" : escapeHtml(tok.entry.p);
+            zhHtml += `<span class="word-token${savedClass}" data-word="${escapeHtml(tok.text)}"><ruby>${escapeHtml(tok.text)}<rt>${rtText}</rt></ruby></span>`;
+          } else {
+            zhHtml += `<span class="punct-token">${escapeHtml(tok.text)}</span>`;
+          }
+        });
+
+        const isPlayingClass = idx === state.activeBlockIdx ? " is-playing" : "";
+        const idVisibleClass = (state.showAllId || state.openIdMap[idx]) ? " visible" : "";
+
+        html += `
+          <article class="sentence-card${isPlayingClass}" id="block-card-${idx}" data-block-idx="${idx}">
+            <div class="card-header">
+              <div class="card-meta">
+                <span class="block-num">#${idx + 1}</span>
+                <button class="timestamp-pill" data-action="seek" data-time="${block.start}" data-block-idx="${idx}" title="Putar dari menit ini">
+                  ▶ ${formatSeconds(block.start)}
+                </button>
+              </div>
+              <div class="card-actions">
+                <button class="btn btn-sm" data-action="speak-block" data-block-idx="${idx}" title="Dengarkan kalimat ini">🔊 Dengar</button>
+                <button class="btn btn-sm" data-action="toggle-id" data-block-idx="${idx}">🇮🇩 Arti Kalimat</button>
+              </div>
+            </div>
+            <div class="zh-text">${zhHtml}</div>
+            <div class="id-translation${idVisibleClass}" id="id-panel-${idx}">
+              ${escapeHtml(block.id || "(Terjemahan kalimat tidak tersedia untuk teks impor kustom)")}
+            </div>
+          </article>
+        `;
+      });
+
+      listEl.innerHTML = html;
+      updateVocabCount();
+    }
+
+    function updateVocabCount() {
+      document.getElementById("vocab-count").textContent = String(state.vocab.length);
+    }
+
+    function saveVocabToStorage() {
+      safeSetStorage("dudu_reader_vocab_v2", JSON.stringify(state.vocab));
+      updateVocabCount();
+    }
+
+    function openWordInspector(hanzi) {
+      const entry = DICT[hanzi] || { p: "-", m: "Kosakata Mandarin tersimpan" };
+      state.selectedWord = { hanzi: hanzi, pinyin: entry.p, meaning: entry.m };
+
+      document.getElementById("insp-hanzi").textContent = hanzi;
+      document.getElementById("insp-pinyin").textContent = entry.p;
+      document.getElementById("insp-meaning").textContent = entry.m;
+
+      const saveBtn = document.getElementById("btn-insp-save");
+      if (isWordSaved(hanzi)) {
+        saveBtn.textContent = "✓ Sudah Tersimpan";
+        saveBtn.classList.remove("btn-amber");
+        saveBtn.classList.add("btn-active");
+      } else {
+        saveBtn.textContent = "⭐ Simpan Kosakata";
+        saveBtn.classList.add("btn-amber");
+        saveBtn.classList.remove("btn-active");
+      }
+
+      document.getElementById("word-inspector").classList.add("visible");
+    }
+
+    function toggleSaveSelectedWord() {
+      if (!state.selectedWord) return;
+      const { hanzi, pinyin, meaning } = state.selectedWord;
+      const existingIdx = state.vocab.findIndex((v) => v.hanzi === hanzi);
+      if (existingIdx >= 0) {
+        state.vocab.splice(existingIdx, 1);
+        showToast(`Dihapus dari kosakata: ${hanzi}`);
+      } else {
+        state.vocab.unshift({ hanzi, pinyin, meaning });
+        showToast(`Disimpan ke kosakata: ${hanzi}`);
+      }
+      saveVocabToStorage();
+      openWordInspector(hanzi);
+      renderReader();
+    }
+
+    function renderVocabModal() {
+      const listContainer = document.getElementById("view-vocab-list");
+      if (state.vocab.length === 0) {
+        listContainer.innerHTML = `<p style="text-align:center;color:var(--text-muted);padding:24px 0;">Belum ada kosakata tersimpan. Klik kata Mandarin mana pun di bacaan lalu tekan <b>⭐ Simpan Kosakata</b>.</p>`;
+        return;
+      }
+
+      let html = "";
+      state.vocab.forEach((item, idx) => {
+        html += `
+          <div class="vocab-item">
+            <div>
+              <div style="font-size:18px;font-weight:800;">${escapeHtml(item.hanzi)} <span style="font-size:13px;font-weight:600;color:var(--teal);margin-left:6px;">${escapeHtml(item.pinyin)}</span></div>
+              <div style="font-size:13px;color:var(--text-muted);">${escapeHtml(item.meaning)}</div>
+            </div>
+            <div style="display:flex;gap:6px;">
+              <button class="btn btn-sm" data-action="speak-vocab" data-vocab-idx="${idx}">🔊</button>
+              <button class="btn btn-sm" data-action="del-vocab" data-vocab-idx="${idx}" style="color:var(--danger);">🗑️</button>
+            </div>
+          </div>
+        `;
+      });
+      listContainer.innerHTML = html;
+    }
+
+    function renderFlashcard() {
+      const fcBox = document.getElementById("flashcard-box");
+      if (state.vocab.length === 0) {
+        document.getElementById("fc-counter").textContent = "0 Kartu";
+        document.getElementById("fc-hanzi").textContent = "Kosong";
+        document.getElementById("fc-pinyin").textContent = "";
+        document.getElementById("fc-meaning").textContent = "Simpan beberapa kata terlebih dahulu untuk latihan Flashcard.";
+        document.getElementById("fc-pinyin").classList.remove("hidden");
+        document.getElementById("fc-meaning").classList.remove("hidden");
+        return;
+      }
+
+      if (state.fcIndex >= state.vocab.length) state.fcIndex = 0;
+      if (state.fcIndex < 0) state.fcIndex = state.vocab.length - 1;
+      const card = state.vocab[state.fcIndex];
+
+      document.getElementById("fc-counter").textContent = `Kartu ${state.fcIndex + 1} / ${state.vocab.length}`;
+      document.getElementById("fc-hanzi").textContent = card.hanzi;
+      document.getElementById("fc-pinyin").textContent = card.pinyin;
+      document.getElementById("fc-meaning").textContent = card.meaning;
+
+      document.getElementById("fc-pinyin").classList.toggle("hidden", !state.fcFlipped);
+      document.getElementById("fc-meaning").classList.toggle("hidden", !state.fcFlipped);
+    }
+
+    // =========================================================================
+    // 6. SAFE SPEECH SYNTHESIS (MANDARIN TTS)
+    // =========================================================================
+    function speakChinese(text, onEndCallback) {
+      if (typeof window === "undefined" || !("speechSynthesis" in window)) {
+        showToast("Browser tidak mendukung pemutaran suara TTS.");
+        if (onEndCallback) onEndCallback();
+        return;
+      }
+      try {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = "zh-CN";
+        const speedEl = document.getElementById("speed-select");
+        utter.rate = speedEl ? parseFloat(speedEl.value || "1") : 1;
+        if (onEndCallback) {
+          utter.onend = onEndCallback;
+          utter.onerror = onEndCallback;
+        }
+        window.speechSynthesis.speak(utter);
+      } catch (e) {
+        showToast("Fitur suara dibatasi oleh browser.");
+      }
+    }
+
+    // =========================================================================
+    // 7. YOUTUBE URL PARSER & 3-SOURCE READ-ALONG ENGINE
+    // =========================================================================
+    function parseYouTubeUrl(raw) {
+      if (!raw) return null;
+      const str = raw.trim();
+      if (/^[a-zA-Z0-9_-]{11}$/.test(str)) {
+        return { videoId: str, start: 0 };
+      }
+      let videoId = null;
+      let start = 0;
+      try {
+        const normalized = /^https?:\/\//i.test(str) ? str : "https://" + str;
+        const url = new URL(normalized);
+        const host = url.hostname.replace(/^www\./i, "").toLowerCase();
+        if (host === "youtu.be") {
+          const seg = url.pathname.split("/").filter(Boolean)[0];
+          if (seg && /^[a-zA-Z0-9_-]{11}$/.test(seg)) videoId = seg;
+        } else if (host.endsWith("youtube.com") || host.endsWith("youtube-nocookie.com")) {
+          const v = url.searchParams.get("v");
+          if (v && /^[a-zA-Z0-9_-]{11}$/.test(v)) {
+            videoId = v;
+          } else {
+            const m = url.pathname.match(/^\/(?:embed|shorts|live|v)\/([a-zA-Z0-9_-]{11})/);
+            if (m) videoId = m[1];
+          }
+        }
+        const t = url.searchParams.get("t") || url.searchParams.get("start");
+        if (t && /^\d+$/.test(t)) start = parseInt(t, 10);
+      } catch (e) {
+        const m = str.match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([a-zA-Z0-9_-]{11})/);
+        if (m) videoId = m[1];
+      }
+      return videoId ? { videoId, start } : null;
+    }
+
+    function mountDirectYouTubeIframe(videoId, startSec, autoplay) {
+      const mount = document.getElementById("mini-video-box");
+      const params = new URLSearchParams({
+        enablejsapi: "1",
+        rel: "0",
+        modestbranding: "1",
+        playsinline: "1"
+      });
+      if (startSec > 0) params.set("start", String(Math.floor(startSec)));
+      if (autoplay) params.set("autoplay", "1");
+
+      mount.innerHTML = `<iframe width="300" height="170" src="https://www.youtube.com/embed/${encodeURIComponent(videoId)}?${params.toString()}" title="YouTube Read-Along" frameborder="0" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>`;
+      state.ytUseDirectIframe = true;
+      state.ytReady = false;
+      document.getElementById("yt-external-link").href = `https://www.youtube.com/watch?v=${encodeURIComponent(videoId)}`;
+    }
+
+    // Load optional YouTube IFrame API safely
+    (function initYouTubeLoader() {
+      try {
+        const tag = document.createElement("script");
+        tag.src = "https://www.youtube.com/iframe_api";
+        tag.onerror = function () {
+          mountDirectYouTubeIframe(state.videoId, 0, false);
+        };
+        document.head.appendChild(tag);
+
+        setTimeout(() => {
+          if (!state.ytReady && !state.ytUseDirectIframe) {
+            mountDirectYouTubeIframe(state.videoId, 0, false);
+          }
+        }, 3200);
+      } catch (e) {
+        mountDirectYouTubeIframe(state.videoId, 0, false);
+      }
+    })();
+
+    window.onYouTubeIframeAPIReady = function () {
+      if (!(window.YT && window.YT.Player)) return;
+      if (state.ytUseDirectIframe) {
+        document.getElementById("mini-video-box").innerHTML = `<div id="yt-player-mount"></div>`;
+        state.ytUseDirectIframe = false;
+      }
+      try {
+        ytPlayer = new window.YT.Player("yt-player-mount", {
+          height: "170",
+          width: "300",
+          videoId: state.videoId,
+          playerVars: {
+            playsinline: 1,
+            rel: 0,
+            modestbranding: 1
+          },
+          events: {
+            onReady: function () {
+              state.ytReady = true;
+              document.getElementById("yt-external-link").href = `https://www.youtube.com/watch?v=${encodeURIComponent(state.videoId)}`;
+            },
+            onStateChange: function (ev) {
+              if (ev.data === window.YT.PlayerState.PLAYING) {
+                state.ytPlaying = true;
+                document.getElementById("btn-play-pause").textContent = "⏸ Jeda";
+                document.getElementById("yt-banner").classList.remove("visible");
+                startYouTubeSyncTimer();
+              } else {
+                state.ytPlaying = false;
+                document.getElementById("btn-play-pause").textContent = "▶ Putar";
+                stopYouTubeSyncTimer();
+              }
+            },
+            onError: function (ev) {
+              document.getElementById("yt-banner").classList.add("visible");
+              document.getElementById("yt-banner-text").innerHTML = `Embed YouTube dibatasi oleh browser/sandbox ini (Kode ${ev.data}). Gunakan tab <b>🗣️ Suara AI</b> atau <b>📁 Audio Lokal</b> di dock bawah, atau buka di YouTube.`;
+            }
+          }
+        });
+      } catch (e) {
+        mountDirectYouTubeIframe(state.videoId, 0, false);
+      }
+    };
+
+    function startYouTubeSyncTimer() {
+      stopYouTubeSyncTimer();
+      ytTimer = setInterval(() => {
+        if (!state.ytReady || !ytPlayer) return;
+        try {
+          const cur = ytPlayer.getCurrentTime() || 0;
+          const dur = ytPlayer.getDuration() || 1855;
+          document.getElementById("time-badge").textContent = `${formatSeconds(cur)} / ${formatSeconds(dur)}`;
+          syncToTime(cur, false);
+        } catch (e) {}
+      }, 300);
+    }
+
+    function stopYouTubeSyncTimer() {
+      if (ytTimer) {
+        clearInterval(ytTimer);
+        ytTimer = null;
+      }
+    }
+
+    function stopAllAudio() {
+      if (state.ytReady && ytPlayer && typeof ytPlayer.pauseVideo === "function") {
+        try { ytPlayer.pauseVideo(); } catch (e) {}
+      }
+      const localAudio = document.getElementById("local-audio");
+      if (localAudio && !localAudio.paused) localAudio.pause();
+      state.ttsChainRunning = false;
+      try {
+        if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+      } catch (e) {}
+      stopYouTubeSyncTimer();
+      document.getElementById("btn-play-pause").textContent = "▶ Putar";
+    }
+
+    function switchAudioSource(src) {
+      stopAllAudio();
+      state.audioSource = src;
+      document.querySelectorAll(".source-tab").forEach((el) => {
+        el.classList.toggle("active", el.getAttribute("data-source") === src);
+      });
+
+      const btnVideo = document.getElementById("btn-toggle-video");
+      const btnPick = document.getElementById("btn-pick-local");
+      const videoBox = document.getElementById("mini-video-box");
+
+      if (src === "youtube") {
+        btnVideo.classList.remove("hidden");
+        btnPick.classList.add("hidden");
+        videoBox.classList.toggle("hidden-video", !state.showMiniVideo);
+        document.getElementById("time-badge").textContent = "00:00 / 30:55";
+      } else if (src === "local") {
+        btnVideo.classList.add("hidden");
+        btnPick.classList.remove("hidden");
+        videoBox.classList.add("hidden-video");
+        showToast("Klik '📂 Pilih File' untuk memuat file MP3/M4A/MP4 dari perangkatmu.");
+      } else if (src === "tts") {
+        btnVideo.classList.add("hidden");
+        btnPick.classList.add("hidden");
+        videoBox.classList.add("hidden-video");
+        const blocks = getDisplayBlocks();
+        document.getElementById("time-badge").textContent = `Blok ${Math.max(1, state.activeBlockIdx + 1)} / ${blocks.length}`;
+        showToast("Mode Suara AI Mandarin aktif! Tekan '▶ Putar' untuk membaca berurutan.");
+      }
+    }
+
+    function runTTSChainFrom(idx) {
+      const blocks = getDisplayBlocks();
+      if (!blocks.length) return;
+      state.ttsChainRunning = true;
+      state.ttsChainIdx = Math.max(0, Math.min(idx, blocks.length - 1));
+      document.getElementById("btn-play-pause").textContent = "⏸ Jeda";
+
+      function step() {
+        if (!state.ttsChainRunning) return;
+        if (state.ttsChainIdx >= blocks.length) {
+          state.ttsChainRunning = false;
+          document.getElementById("btn-play-pause").textContent = "▶ Putar";
+          return;
+        }
+        highlightBlock(state.ttsChainIdx, true);
+        document.getElementById("time-badge").textContent = `Blok ${state.ttsChainIdx + 1} / ${blocks.length}`;
+        speakChinese(blocks[state.ttsChainIdx].zh, () => {
+          if (!state.ttsChainRunning) return;
+          if (!state.loopBlock) state.ttsChainIdx += 1;
+          step();
+        });
+      }
+      step();
+    }
+
+    function highlightBlock(idx, forceScroll) {
+      state.activeBlockIdx = idx;
+      document.querySelectorAll(".sentence-card").forEach((card, i) => {
+        card.classList.toggle("is-playing", i === idx);
+      });
+      if (state.autoScroll || forceScroll) {
+        const el = document.getElementById(`block-card-${idx}`);
+        if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+    }
+
+    function syncToTime(currentTime, forceScroll) {
+      const blocks = getDisplayBlocks();
+      if (!blocks.length) return;
+
+      if (state.loopBlock && state.activeBlockIdx >= 0 && blocks[state.activeBlockIdx]) {
+        const curBlock = blocks[state.activeBlockIdx];
+        const endT = curBlock.end || (curBlock.start + 15);
+        if (currentTime >= endT - 0.25) {
+          if (state.audioSource === "local") {
+            document.getElementById("local-audio").currentTime = curBlock.start;
+          } else if (state.ytReady && ytPlayer) {
+            ytPlayer.seekTo(curBlock.start, true);
+          }
+          return;
+        }
+      }
+
+      let found = -1;
+      for (let i = 0; i < blocks.length; i++) {
+        if (currentTime >= blocks[i].start - 0.3) {
+          found = i;
+        }
+      }
+      if (found !== -1 && (found !== state.activeBlockIdx || forceScroll)) {
+        highlightBlock(found, forceScroll);
+      }
+    }
+
+    function seekToTimestamp(sec, blockIdx) {
+      if (state.audioSource === "tts") {
+        runTTSChainFrom(typeof blockIdx === "number" ? blockIdx : 0);
+        return;
+      }
+      if (state.audioSource === "local") {
+        const localAudio = document.getElementById("local-audio");
+        if (!localAudio.src) {
+          document.getElementById("local-file-input").click();
+          return;
+        }
+        localAudio.currentTime = sec;
+        localAudio.play().catch(() => {});
+        syncToTime(sec, true);
+        return;
+      }
+
+      if (state.ytUseDirectIframe) {
+        mountDirectYouTubeIframe(state.videoId, sec, true);
+        if (!state.showMiniVideo) toggleMiniVideo();
+        if (typeof blockIdx === "number") highlightBlock(blockIdx, true);
+        return;
+      }
+
+      if (state.ytReady && ytPlayer) {
+        try {
+          ytPlayer.seekTo(sec, true);
+          ytPlayer.playVideo();
+          syncToTime(sec, true);
+        } catch (e) {}
+      } else {
+        showToast("Pemutar YouTube belum siap. Kamu bisa gunakan tab '🗣️ Suara AI' untuk langsung mendengar.");
+      }
+    }
+
+    function toggleMiniVideo() {
+      state.showMiniVideo = !state.showMiniVideo;
+      const box = document.getElementById("mini-video-box");
+      const btn = document.getElementById("btn-toggle-video");
+      box.classList.toggle("hidden-video", !state.showMiniVideo);
+      btn.classList.toggle("active", state.showMiniVideo);
+    }
+
+    function applyNewYouTubeVideo(parsed) {
+      state.videoId = parsed.videoId;
+      document.getElementById("yt-external-link").href = `https://www.youtube.com/watch?v=${encodeURIComponent(parsed.videoId)}`;
+      document.getElementById("yt-banner").classList.remove("visible");
+
+      if (state.audioSource !== "youtube") {
+        switchAudioSource("youtube");
+      }
+
+      if (state.ytReady && ytPlayer && typeof ytPlayer.loadVideoById === "function") {
+        ytPlayer.loadVideoById({ videoId: parsed.videoId, startSeconds: parsed.start || 0 });
+      } else {
+        mountDirectYouTubeIframe(parsed.videoId, parsed.start || 0, true);
+      }
+
+      if (!state.showMiniVideo) toggleMiniVideo();
+      showToast(`Video YouTube dimuat (ID: ${parsed.videoId})`);
+    }
+
+    // =========================================================================
+    // 8. CUSTOM TRANSCRIPT IMPORTER & CSV EXPORTER
+    // =========================================================================
+    function parseCustomTextToBlocks(rawText) {
+      const lines = rawText.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+      const blocks = [];
+      let estTime = 0;
+
+      lines.forEach((line, idx) => {
+        const tsMatch = line.match(/^\[?(\d{1,2}):(\d{2})\]?\s*(.+)$/);
+        if (tsMatch) {
+          const secs = parseInt(tsMatch[1], 10) * 60 + parseInt(tsMatch[2], 10);
+          const zhText = tsMatch[3].trim();
+          blocks.push({ start: secs, end: secs + 12, group: idx, zh: zhText, id: "" });
+          estTime = secs + 12;
+        } else {
+          // Split by Chinese sentence endings for comfortable reading
+          const parts = line.match(/[^。！？!?]+[。！？!?]?/g) || [line];
+          parts.forEach((part) => {
+            const clean = part.trim();
+            if (!clean) return;
+            const dur = Math.max(4, Math.ceil(clean.length * 0.35));
+            blocks.push({ start: estTime, end: estTime + dur, group: idx, zh: clean, id: "" });
+            estTime += dur;
+          });
+        }
+      });
+
+      return blocks;
+    }
+
+    function exportVocabCSV() {
+      if (!state.vocab.length) {
+        showToast("Belum ada kosakata untuk diekspor.");
+        return;
+      }
+      const rows = [["Hanzi", "Pinyin", "Arti_Indonesia"]];
+      state.vocab.forEach((v) => {
+        rows.push([
+          `"${v.hanzi.replace(/"/g, '""')}"`,
+          `"${v.pinyin.replace(/"/g, '""')}"`,
+          `"${v.meaning.replace(/"/g, '""')}"`
+        ]);
+      });
+      const csv = "\uFEFF" + rows.map((r) => r.join(",")).join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "dudu_reader_kosakata.csv";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    // =========================================================================
+    // 9. TOAST & DELEGATED EVENT LISTENERS (ZERO INLINE HANDLERS)
+    // =========================================================================
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.style.display = "block";
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.style.display = "none";
+      }, 3000);
+    }
+
+    // Delegated Hover Tooltip on Chinese Words
+    const tooltipEl = document.getElementById("hover-tooltip");
+    document.getElementById("reader-list").addEventListener("mouseover", (e) => {
+      const tokenEl = e.target.closest(".word-token");
+      if (!tokenEl) return;
+      const word = tokenEl.getAttribute("data-word");
+      if (!word) return;
+      const entry = DICT[word] || { p: "", m: "Klik untuk menyimpan kosakata" };
+      document.getElementById("tt-hanzi").textContent = word;
+      document.getElementById("tt-pinyin").textContent = entry.p === "•" ? "" : entry.p;
+      document.getElementById("tt-meaning").textContent = entry.m;
+      tooltipEl.style.display = "block";
+    });
+
+    document.getElementById("reader-list").addEventListener("mousemove", (e) => {
+      if (tooltipEl.style.display !== "block") return;
+      const x = Math.min(window.innerWidth - 290, e.clientX + 14);
+      const y = Math.min(window.innerHeight - 100, e.clientY + 16);
+      tooltipEl.style.left = Math.max(10, x) + "px";
+      tooltipEl.style.top = Math.max(10, y) + "px";
+    });
+
+    document.getElementById("reader-list").addEventListener("mouseout", (e) => {
+      if (e.target.closest(".word-token")) {
+        tooltipEl.style.display = "none";
+      }
+    });
+
+    // Delegated Click Handler on Reader List
+    document.getElementById("reader-list").addEventListener("click", (e) => {
+      const wordEl = e.target.closest(".word-token");
+      if (wordEl) {
+        const word = wordEl.getAttribute("data-word");
+        if (word) openWordInspector(word);
+        return;
+      }
+
+      const actionBtn = e.target.closest("[data-action]");
+      if (!actionBtn) return;
+      const action = actionBtn.getAttribute("data-action");
+      const blockIdx = parseInt(actionBtn.getAttribute("data-block-idx"), 10);
+
+      if (action === "seek") {
+        const sec = parseFloat(actionBtn.getAttribute("data-time"));
+        seekToTimestamp(sec, blockIdx);
+      } else if (action === "speak-block") {
+        const blocks = getDisplayBlocks();
+        if (blocks[blockIdx]) {
+          highlightBlock(blockIdx, false);
+          speakChinese(blocks[blockIdx].zh);
+        }
+      } else if (action === "toggle-id") {
+        state.openIdMap[blockIdx] = !state.openIdMap[blockIdx];
+        const panel = document.getElementById(`id-panel-${blockIdx}`);
+        if (panel) panel.classList.toggle("visible", state.openIdMap[blockIdx]);
+      }
+    });
+
+    // Topbar Controls
+    document.getElementById("btn-toggle-pinyin").addEventListener("click", function () {
+      state.showPinyin = !state.showPinyin;
+      document.body.classList.toggle("hide-pinyin", !state.showPinyin);
+      this.textContent = `Pinyin: ${state.showPinyin ? "ON" : "OFF"}`;
+      this.classList.toggle("btn-active", state.showPinyin);
+    });
+
+    document.getElementById("btn-toggle-mode").addEventListener("click", function () {
+      state.paragraphMode = !state.paragraphMode;
+      state.activeBlockIdx = -1;
+      this.textContent = state.paragraphMode ? "📄 Per Paragraf" : "✂️ Per Kalimat";
+      this.classList.toggle("btn-active", state.paragraphMode);
+      renderReader();
+    });
+
+    document.getElementById("btn-toggle-all-id").addEventListener("click", function () {
+      state.showAllId = !state.showAllId;
+      this.classList.toggle("btn-active", state.showAllId);
+      renderReader();
+    });
+
+    // Word Inspector Controls
+    document.getElementById("btn-close-inspector").addEventListener("click", () => {
+      document.getElementById("word-inspector").classList.remove("visible");
+    });
+    document.getElementById("btn-insp-speak").addEventListener("click", () => {
+      if (state.selectedWord) speakChinese(state.selectedWord.hanzi);
+    });
+    document.getElementById("btn-insp-save").addEventListener("click", toggleSaveSelectedWord);
+
+    // Vocabulary & Flashcard Modal
+    document.getElementById("btn-open-vocab").addEventListener("click", () => {
+      renderVocabModal();
+      renderFlashcard();
+      document.getElementById("modal-vocab").classList.add("open");
+    });
+    document.getElementById("btn-close-vocab").addEventListener("click", () => {
+      document.getElementById("modal-vocab").classList.remove("open");
+    });
+    document.getElementById("tab-vocab-list").addEventListener("click", function () {
+      this.classList.add("btn-active");
+      document.getElementById("tab-vocab-fc").classList.remove("btn-active");
+      document.getElementById("view-vocab-list").classList.remove("hidden");
+      document.getElementById("view-vocab-fc").classList.add("hidden");
+      renderVocabModal();
+    });
+    document.getElementById("tab-vocab-fc").addEventListener("click", function () {
+      this.classList.add("btn-active");
+      document.getElementById("tab-vocab-list").classList.remove("btn-active");
+      document.getElementById("view-vocab-fc").classList.remove("hidden");
+      document.getElementById("view-vocab-list").classList.add("hidden");
+      state.fcFlipped = false;
+      renderFlashcard();
+    });
+    document.getElementById("view-vocab-list").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-action]");
+      if (!btn) return;
+      const idx = parseInt(btn.getAttribute("data-vocab-idx"), 10);
+      const act = btn.getAttribute("data-action");
+      if (act === "speak-vocab" && state.vocab[idx]) {
+        speakChinese(state.vocab[idx].hanzi);
+      } else if (act === "del-vocab") {
+        state.vocab.splice(idx, 1);
+        saveVocabToStorage();
+        renderVocabModal();
+        renderReader();
+      }
+    });
+    document.getElementById("flashcard-box").addEventListener("click", () => {
+      state.fcFlipped = !state.fcFlipped;
+      renderFlashcard();
+    });
+    document.getElementById("btn-fc-prev").addEventListener("click", () => {
+      state.fcIndex -= 1;
+      state.fcFlipped = false;
+      renderFlashcard();
+    });
+    document.getElementById("btn-fc-next").addEventListener("click", () => {
+      state.fcIndex += 1;
+      state.fcFlipped = false;
+      renderFlashcard();
+    });
+    document.getElementById("btn-fc-speak").addEventListener("click", () => {
+      if (state.vocab[state.fcIndex]) speakChinese(state.vocab[state.fcIndex].hanzi);
+    });
+    document.getElementById("btn-export-csv").addEventListener("click", exportVocabCSV);
+
+    // Import Modal Controls
+    document.getElementById("btn-open-import").addEventListener("click", () => {
+      document.getElementById("modal-import").classList.add("open");
+    });
+    document.getElementById("btn-close-import").addEventListener("click", () => {
+      document.getElementById("modal-import").classList.remove("open");
+    });
+    document.getElementById("btn-apply-import").addEventListener("click", () => {
+      const ytUrl = document.getElementById("import-yt-url").value.trim();
+      const title = document.getElementById("import-title").value.trim();
+      const text = document.getElementById("import-text").value.trim();
+
+      const parsedYt = ytUrl ? parseYouTubeUrl(ytUrl) : null;
+      if (ytUrl && !parsedYt) {
+        showToast("Format link YouTube tidak valid. Contoh: https://www.youtube.com/watch?v=i6e3QRbMoCQ");
+        return;
+      }
+      if (!parsedYt && !text) {
+        showToast("Masukkan link YouTube atau teks Mandarin terlebih dahulu.");
+        return;
+      }
+
+      if (text) {
+        state.blocks = parseCustomTextToBlocks(text);
+        state.title = title || "Bacaan Mandarin Kustom";
+        state.activeBlockIdx = -1;
+        state.openIdMap = {};
+        document.getElementById("topbar-sub").textContent = state.title;
+        document.getElementById("hero-title").textContent = state.title;
+        renderReader();
+      } else if (title) {
+        state.title = title;
+        document.getElementById("topbar-sub").textContent = title;
+        document.getElementById("hero-title").textContent = title;
+      }
+
+      if (parsedYt) {
+        applyNewYouTubeVideo(parsedYt);
+      } else {
+        showToast("Teks baru berhasil dimuat!");
+      }
+
+      document.getElementById("modal-import").classList.remove("open");
+    });
+
+    document.getElementById("btn-reset-ep98").addEventListener("click", () => {
+      state.videoId = EPISODE_98.videoId;
+      state.title = EPISODE_98.title;
+      state.blocks = JSON.parse(JSON.stringify(EPISODE_98.blocks));
+      state.activeBlockIdx = -1;
+      state.openIdMap = {};
+      document.getElementById("topbar-sub").textContent = state.title;
+      document.getElementById("hero-title").textContent = state.title;
+      applyNewYouTubeVideo({ videoId: EPISODE_98.videoId, start: 0 });
+      renderReader();
+      document.getElementById("modal-import").classList.remove("open");
+    });
+
+    // Bottom Dock Controls
+    document.querySelectorAll(".source-tab").forEach((tab) => {
+      tab.addEventListener("click", () => {
+        switchAudioSource(tab.getAttribute("data-source"));
+      });
+    });
+
+    document.getElementById("btn-play-pause").addEventListener("click", () => {
+      if (state.audioSource === "tts") {
+        if (state.ttsChainRunning) {
+          stopAllAudio();
+        } else {
+          runTTSChainFrom(state.activeBlockIdx >= 0 ? state.activeBlockIdx : 0);
+        }
+        return;
+      }
+
+      if (state.audioSource === "local") {
+        const localAudio = document.getElementById("local-audio");
+        if (!localAudio.src) {
+          document.getElementById("local-file-input").click();
+          return;
+        }
+        if (localAudio.paused) localAudio.play().catch(() => {});
+        else localAudio.pause();
+        return;
+      }
+
+      if (state.ytUseDirectIframe) {
+        if (!state.showMiniVideo) toggleMiniVideo();
+        showToast("Tekan tombol Putar pada pemutar video mini YouTube di pojok kanan bawah.");
+        return;
+      }
+
+      if (state.ytReady && ytPlayer) {
+        try {
+          if (state.ytPlaying) ytPlayer.pauseVideo();
+          else ytPlayer.playVideo();
+        } catch (e) {}
+      } else {
+        showToast("Pemutar YouTube sedang dimuat. Kamu juga bisa langsung pakai tab '🗣️ Suara AI'.");
+      }
+    });
+
+    document.getElementById("btn-seek-back").addEventListener("click", () => {
+      if (state.audioSource === "tts") {
+        runTTSChainFrom(Math.max(0, (state.activeBlockIdx >= 0 ? state.activeBlockIdx : 0) - 1));
+      } else if (state.audioSource === "local") {
+        const a = document.getElementById("local-audio");
+        if (a.src) a.currentTime = Math.max(0, a.currentTime - 5);
+      } else if (state.ytReady && ytPlayer) {
+        try { ytPlayer.seekTo(Math.max(0, (ytPlayer.getCurrentTime() || 0) - 5), true); } catch (e) {}
+      }
+    });
+
+    document.getElementById("btn-seek-fwd").addEventListener("click", () => {
+      if (state.audioSource === "tts") {
+        runTTSChainFrom(Math.min(getDisplayBlocks().length - 1, (state.activeBlockIdx >= 0 ? state.activeBlockIdx : 0) + 1));
+      } else if (state.audioSource === "local") {
+        const a = document.getElementById("local-audio");
+        if (a.src) a.currentTime = a.currentTime + 5;
+      } else if (state.ytReady && ytPlayer) {
+        try { ytPlayer.seekTo((ytPlayer.getCurrentTime() || 0) + 5, true); } catch (e) {}
+      }
+    });
+
+    document.getElementById("speed-select").addEventListener("change", function () {
+      const rate = parseFloat(this.value || "1");
+      const a = document.getElementById("local-audio");
+      if (a) a.playbackRate = rate;
+      if (state.ytReady && ytPlayer && typeof ytPlayer.setPlaybackRate === "function") {
+        try { ytPlayer.setPlaybackRate(rate); } catch (e) {}
+      }
+      showToast(`Kecepatan suara: ${rate}x`);
+    });
+
+    document.getElementById("btn-toggle-video").addEventListener("click", toggleMiniVideo);
+    document.getElementById("btn-pick-local").addEventListener("click", () => {
+      document.getElementById("local-file-input").click();
+    });
+
+    document.getElementById("local-file-input").addEventListener("change", function () {
+      const file = this.files && this.files[0];
+      if (!file) return;
+      const a = document.getElementById("local-audio");
+      a.src = URL.createObjectURL(file);
+      a.playbackRate = parseFloat(document.getElementById("speed-select").value || "1");
+      a.ontimeupdate = () => {
+        document.getElementById("time-badge").textContent = `${formatSeconds(a.currentTime)} / ${formatSeconds(a.duration)}`;
+        syncToTime(a.currentTime, false);
+      };
+      a.onplay = () => { document.getElementById("btn-play-pause").textContent = "⏸ Jeda"; };
+      a.onpause = () => { document.getElementById("btn-play-pause").textContent = "▶ Putar"; };
+      a.play().catch(() => {});
+      showToast(`Memutar file lokal: ${file.name}`);
+    });
+
+    document.getElementById("btn-toggle-autoscroll").addEventListener("click", function () {
+      state.autoScroll = !state.autoScroll;
+      this.classList.toggle("active", state.autoScroll);
+    });
+
+    document.getElementById("btn-toggle-loop").addEventListener("click", function () {
+      state.loopBlock = !state.loopBlock;
+      this.classList.toggle("active", state.loopBlock);
+      showToast(state.loopBlock ? "Mode Loop Kalimat: AKTIF" : "Mode Loop Kalimat: NONAKTIF");
+    });
+
+    document.getElementById("btn-load-yt").addEventListener("click", () => {
+      const val = document.getElementById("dock-yt-input").value.trim();
+      const parsed = parseYouTubeUrl(val);
+      if (!parsed) {
+        showToast("Masukkan link YouTube yang valid (contoh: https://www.youtube.com/watch?v=i6e3QRbMoCQ)");
+        return;
+      }
+      document.getElementById("dock-yt-input").value = "";
+      applyNewYouTubeVideo(parsed);
+    });
+
+    document.getElementById("dock-yt-input").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        document.getElementById("btn-load-yt").click();
+      }
+    });
+
+    document.getElementById("btn-close-banner").addEventListener("click", () => {
+      document.getElementById("yt-banner").classList.remove("visible");
+    });
+
+    // Initial Render
+    renderReader();
+  </script>
+</body>
+</html>

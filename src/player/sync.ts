@@ -22,8 +22,8 @@ export function locate(lines: Pick<Line, 's'>[], t: number): number {
 
 /**
  * Mode "terkendali": engine yang memutuskan kapan pindah kalimat
- * (ulang, jeda, berhenti tiap kalimat, mode Tulis). Kalau tidak, teks hanya mengikuti video.
+ * (ulang, jeda, berhenti tiap kalimat, loop kalimat, mode Tulis). Kalau tidak, teks hanya mengikuti video.
  */
-export function isControlled(s: { mode: string; rep: number; gap: number; pauseEach: boolean }): boolean {
-  return s.mode === 'tulis' || s.rep > 1 || s.gap > 0 || s.pauseEach;
+export function isControlled(s: { mode: string; rep: number; gap: number; pauseEach: boolean; loop?: boolean }): boolean {
+  return s.mode === 'tulis' || s.rep > 1 || s.gap > 0 || s.pauseEach || !!s.loop;
 }

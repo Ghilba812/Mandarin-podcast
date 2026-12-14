@@ -25,6 +25,15 @@ describe('extractJson', () => {
 });
 
 describe('normalizeLesson', () => {
+  it('group opsional: angka atau teks angka; selain itu diabaikan', () => {
+    const lines = raw.lines.map((l, i) => ({ ...l, group: [0, '1', 'x'][i] }));
+    const l = normalizeLesson({ ...raw, lines });
+    expect(l.lines.map((x) => x.group)).toEqual([0, 1, undefined]);
+    expect('group' in normalizeLesson(raw).lines[0]).toBe(false);
+  });
+  it('bawaan punya group 0 (bisa per paragraf)', () => {
+    expect(BUILTIN_LESSONS.every((b) => b.lines.every((x) => x.group === 0))).toBe(true);
+  });
   it('mengubah waktu, menerima tanda baca yang hilang di w', () => {
     const l = normalizeLesson(raw);
     expect(l.lines[0].s).toBe(1);

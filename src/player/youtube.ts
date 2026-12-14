@@ -42,6 +42,7 @@ export async function createYouTubeAdapter(el: HTMLElement, videoId: string, ev:
             pause: () => player.pauseVideo(),
             seek: (t) => player.seekTo(Math.max(0, t), true),
             time: () => (typeof player.getCurrentTime === 'function' ? player.getCurrentTime() : 0),
+            duration: () => (typeof player.getDuration === 'function' ? player.getDuration() || 0 : 0),
             setRate: (r) => player.setPlaybackRate(r),
             destroy: () => {
               try {

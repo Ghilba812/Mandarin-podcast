@@ -8,8 +8,8 @@ export function Drawer({ open, title, onClose, children }: { open: boolean; titl
       <div className="panel" role="dialog" aria-label={title}>
         <h2>
           {title}
-          <button className="b" onClick={onClose}>
-            Tutup
+          <button className="btn sm" onClick={onClose}>
+            ✕ Tutup
           </button>
         </h2>
         {children}

@@ -61,6 +61,7 @@ export const BUILTIN_LESSONS: Lesson[] = EPISODES.map((e, n) => ({
       zh: k.map((x) => x[0]).join(''),
       py: k.filter((x) => x.length > 2).map((x) => x[1]).join(' '),
       tr,
+      group: 0,
       w: k.map((x) => (x.length > 2 ? [x[0], x[1], x[2]] : [x[0]])),
     };
   }),

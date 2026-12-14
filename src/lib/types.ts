@@ -10,6 +10,8 @@ export interface Line {
   py: string;
   tr: string;
   note?: string;
+  /** Nomor paragraf (opsional). Kalimat berurutan dengan nomor sama = satu paragraf. */
+  group?: number;
   w: Word[];
   /** Pecahan kata tidak cocok dengan `zh` → arti per kata tidak ditampilkan. */
   bad?: boolean;

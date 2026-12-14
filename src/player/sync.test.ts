@@ -23,4 +23,8 @@ describe('isControlled', () => {
     expect(isControlled({ ...base, gap: 1 })).toBe(true);
     expect(isControlled({ ...base, pauseEach: true })).toBe(true);
   });
+  it('loop kalimat = terkendali', () => {
+    expect(isControlled({ ...base, loop: true })).toBe(true);
+    expect(isControlled({ ...base, loop: false })).toBe(false);
+  });
 });

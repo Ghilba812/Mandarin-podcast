@@ -18,6 +18,7 @@ Satu file = satu pelajaran. Validasi ada di `src/lib/lesson/parse.ts`.
 | `lines[].tr` | ya | Terjemahan bahasa Indonesia |
 | `lines[].w` | ya | Kata: `[hanzi, pinyin, arti]`; tanda baca `["，"]` |
 | `lines[].note` | tidak | Catatan tata bahasa/ungkapan |
+| `lines[].group` | tidak | Nomor paragraf (0, 1, 2, …). Kalimat berurutan dengan nomor sama digabung jadi satu kartu di tampilan **Per paragraf** |
 
 \* Boleh `null` untuk TTS atau transkrip tanpa timestamp (teks tidak ikut bergerak).
 
@@ -25,7 +26,8 @@ Satu file = satu pelajaran. Validasi ada di `src/lib/lesson/parse.ts`.
 
 1. Gabungan hanzi di `w` harus sama dengan `zh` (spasi dan tanda baca diabaikan). Kalau beda, kalimat ditandai `!` dan arti per kata tidak ditampilkan.
 2. Timestamp yang mundur ditandai `!`.
-3. Teks tempelan boleh mengandung ```json, kalimat pembuka, atau "LANJUT" dari Gemini; semuanya dibuang otomatis.
+3. `group` boleh angka atau teks angka (`"2"`); selain itu diabaikan. Kalimat tanpa `group` tetap satu kartu sendiri. Bagian lanjutan meneruskan nomor paragraf, tidak mulai dari 0 lagi.
+4. Teks tempelan boleh mengandung ```json, kalimat pembuka, atau "LANJUT" dari Gemini; semuanya dibuang otomatis.
 
 ## Contoh
 

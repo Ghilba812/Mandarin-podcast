@@ -9,16 +9,6 @@ export function SettingsPanel() {
       <summary>Pengaturan</summary>
       <div className="sg">
         <label>
-          Kecepatan
-          <select value={s.rate} onChange={(e) => u({ rate: Number(e.target.value) })}>
-            {[0.5, 0.75, 1, 1.25].map((r) => (
-              <option key={r} value={r}>
-                {r}×
-              </option>
-            ))}
-          </select>
-        </label>
-        <label>
           Ulang tiap kalimat
           <select value={s.rep} onChange={(e) => u({ rep: Number(e.target.value) })}>
             {[1, 2, 3].map((r) => (
@@ -38,8 +28,6 @@ export function SettingsPanel() {
         <Check label="Berhenti tiap kalimat" v={s.pauseEach} on={(v) => u({ pauseEach: v })} />
         <Check label="Lanjut ke pelajaran berikutnya" v={s.autoNext} on={(v) => u({ autoNext: v })} />
         <Check label="Bacakan terjemahan (suara mesin)" v={s.sayTr} on={(v) => u({ sayTr: v })} />
-        <Check label="Tampilkan pinyin" v={s.showPy} on={(v) => u({ showPy: v })} />
-        <Check label="Tampilkan terjemahan" v={s.showTr} on={(v) => u({ showTr: v })} />
         <label>
           Tulis: jawab dengan
           <select value={s.ansType} onChange={(e) => u({ ansType: e.target.value as AnswerType })}>
@@ -50,18 +38,18 @@ export function SettingsPanel() {
         <label>
           Geser timestamp
           <span>
-            <button className="b sm" onClick={() => u({ offset: Math.round((s.offset - 0.1) * 10) / 10 })}>
+            <button className="btn sm" onClick={() => u({ offset: Math.round((s.offset - 0.1) * 10) / 10 })}>
               −0.1
             </button>{' '}
             <b>{s.offset.toFixed(1)}</b>{' '}
-            <button className="b sm" onClick={() => u({ offset: Math.round((s.offset + 0.1) * 10) / 10 })}>
+            <button className="btn sm" onClick={() => u({ offset: Math.round((s.offset + 0.1) * 10) / 10 })}>
               +0.1
             </button>
           </span>
         </label>
       </div>
       <p className="small">
-        Spasi = putar/jeda · ← → = pindah kalimat · R = ulang kalimat. Di HP, video YouTube berhenti saat layar
+        Spasi = putar/jeda · ← → = pindah kalimat · R = ulang kalimat · Esc = tutup panel. Di HP, video YouTube berhenti saat layar
         terkunci; file audio lebih andal untuk mendengar sambil jalan.
       </p>
     </details>

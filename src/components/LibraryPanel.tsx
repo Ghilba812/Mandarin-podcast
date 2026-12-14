@@ -71,10 +71,10 @@ export function LibraryPanel({ open, onClose }: { open: boolean; onClose: () => 
       ))}
       <hr className="hr" />
       <div className="row2">
-        <button className="b" onClick={download}>
+        <button className="btn" onClick={download}>
           Ekspor cadangan
         </button>
-        <label className="b filebtn">
+        <label className="btn filebtn">
           Impor cadangan
           <input type="file" accept=".json,application/json" hidden onChange={(e) => restore(e.target.files?.[0])} />
         </label>

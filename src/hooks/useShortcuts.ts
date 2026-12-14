@@ -8,7 +8,7 @@ export function useShortcuts(onEscape: () => void) {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         onEscape();
-        useApp.getState().showPopover(null);
+        useApp.getState().pick(null);
         return;
       }
       const el = e.target as HTMLElement;

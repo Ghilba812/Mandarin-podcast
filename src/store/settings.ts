@@ -13,7 +13,16 @@ export interface Settings {
   /** TTS: bacakan terjemahan bahasa Indonesia setelah kalimat Mandarin. */
   sayTr: boolean;
   showPy: boolean;
+  /** Semua arti kalimat terbuka. */
   showTr: boolean;
+  /** Tampilan per paragraf (pakai field `group`). */
+  paragraph: boolean;
+  /** Ulang kalimat aktif terus-menerus. */
+  loop: boolean;
+  /** Gulir otomatis ke kartu yang sedang diputar. */
+  autoScroll: boolean;
+  /** Video mini mengambang di pojok. */
+  showVideo: boolean;
   ansType: AnswerType;
   mode: Mode;
   /** Geser semua timestamp (detik), untuk subtitle yang terlalu cepat/lambat. */
@@ -30,7 +39,11 @@ export const DEFAULT_SETTINGS: Settings = {
   autoNext: false,
   sayTr: false,
   showPy: true,
-  showTr: true,
+  showTr: false,
+  paragraph: false,
+  loop: false,
+  autoScroll: true,
+  showVideo: true,
   ansType: 'py',
   mode: 'baca',
   offset: 0,

@@ -15,6 +15,7 @@ export function createMediaAdapter(el: HTMLMediaElement, ev: AdapterEvents): Med
       el.currentTime = Math.max(0, t);
     },
     time: () => el.currentTime,
+    duration: () => (Number.isFinite(el.duration) ? el.duration : 0),
     setRate: (r) => {
       el.playbackRate = r;
     },

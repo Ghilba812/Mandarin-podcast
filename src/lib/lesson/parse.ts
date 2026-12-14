@@ -13,6 +13,7 @@ const RawLine = z.object({
   py: z.string().nullish(),
   tr: z.string().nullish(),
   note: z.string().nullish(),
+  group: z.union([z.number(), z.string(), z.null()]).optional(),
   w: z.array(RawWord).nullish(),
 });
 const RawLesson = z.object({
@@ -88,6 +89,8 @@ export function normalizeLesson(raw: unknown, linkOverride?: string): LessonDraf
         bad,
       };
       if (l.note) line.note = l.note;
+      const g = l.group == null || l.group === '' ? NaN : Number(l.group);
+      if (Number.isFinite(g)) line.group = g;
       return line;
     })
     .filter((l) => l.zh);
@@ -120,9 +123,12 @@ export function finishLines<T extends { lines: Line[] }>(lesson: T): T {
   return { ...lesson, lines: ls };
 }
 
+/** Ada kalimat bertimestamp (bisa disinkronkan dengan media). */
+export const hasTimes = (lines: Pick<Line, 's'>[]): boolean => lines.some((l) => l.s != null);
+
 /** Pelajaran punya timestamp yang bisa disinkronkan dengan media. */
 export function isTimed(lesson: Pick<Lesson, 'source' | 'lines'>): boolean {
-  return lesson.source.type !== 'tts' && lesson.lines.some((l) => l.s != null);
+  return lesson.source.type !== 'tts' && hasTimes(lesson.lines);
 }
 
 /** Gabungkan bagian lanjutan ke pelajaran yang sudah ada (judul sama). */

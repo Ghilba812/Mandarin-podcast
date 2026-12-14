@@ -33,6 +33,12 @@ export function WritePanel() {
 
   return (
     <div className="write">
+      {!checked && (
+        <p className="small">
+          Kalimat {index + 1} dari {lesson.lines.length}. Dengarkan, lalu ketik {ansType === 'py' ? 'pinyin' : 'hanzi'}-nya.
+          Tekan R untuk mendengar lagi.
+        </p>
+      )}
       <input
         ref={input}
         value={answer}
@@ -50,18 +56,18 @@ export function WritePanel() {
         placeholder={ansType === 'py' ? 'Ketik pinyin yang kamu dengar (nada tidak wajib)' : 'Ketik hanzi yang kamu dengar'}
       />
       <div className="row2">
-        <button className="b pri" onClick={submit}>
+        <button className="btn amber" onClick={submit}>
           {checked ? 'Lanjut (Enter)' : 'Cek (Enter)'}
         </button>
         <button
-          className="b"
+          className="btn"
           onClick={() => useApp.getState().setHint(Math.min(hintWords.length, hint + 1))}
           disabled={checked}
         >
           Petunjuk
         </button>
         <button
-          className="b"
+          className="btn"
           onClick={() => {
             useApp.getState().setChecked(true);
             next();
