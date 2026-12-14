@@ -38,8 +38,11 @@ export function cancelSpeech() {
   if (supported) speechSynthesis.cancel();
 }
 
-/** Kecepatan pemutar (0.5–1.25) → kecepatan TTS yang terdengar wajar. */
+/** Kecepatan pemutar (0.5–1.5) → kecepatan TTS yang terdengar wajar (suara mesin terasa cepat pada 1.0). */
 export function ttsRate(rate: number): number {
-  const map: Record<string, number> = { '0.5': 0.55, '0.75': 0.75, '1': 0.9, '1.25': 1.1 };
-  return map[String(rate)] ?? 0.9;
+  const r = Number.isFinite(rate) ? rate : 1;
+  return Math.round(Math.min(1.3, Math.max(0.5, r * 0.9)) * 100) / 100;
 }
+
+/** Kecepatan yang ditawarkan di dock. */
+export const SPEEDS = [0.75, 0.9, 1, 1.15, 1.25];

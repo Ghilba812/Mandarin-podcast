@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addDays, INTERVALS, isDue, makeVocab, review, studyDeck, toCsv, type VocabItem } from './vocab';
+import { addDays, filterVocab, INTERVALS, isDue, makeVocab, review, studyDeck, toCsv, type VocabItem } from './vocab';
 
 const src = { lesson: { id: 'L1', title: 'Pabrik' }, line: 3, zh: '工厂很干净。', tr: 'Pabriknya bersih.', s: 65.25 };
 const item = (over: Partial<VocabItem> = {}): VocabItem => ({ ...makeVocab(['工厂', 'gōngchǎng', 'pabrik'], src, '2026-12-15', 1000), ...over });
@@ -85,5 +85,21 @@ describe('toCsv', () => {
   });
   it('detik kosong untuk kalimat tanpa timestamp', () => {
     expect(toCsv([item({ s: null })]).endsWith(',""')).toBe(true);
+  });
+});
+
+describe('filterVocab', () => {
+  const a = item({ hz: '工厂', py: 'gōngchǎng', tr: 'pabrik' });
+  const b = item({ hz: '绿茶', py: 'lǜchá', tr: 'teh hijau' });
+  const marks = { 绿茶: 'hafal' as const };
+  it('cari hanzi, arti, dan pinyin tanpa nada (ü = v)', () => {
+    expect(filterVocab([a, b], '厂', 'all', {})).toEqual([a]);
+    expect(filterVocab([a, b], 'HIJAU', 'all', {})).toEqual([b]);
+    expect(filterVocab([a, b], 'lvcha', 'all', {})).toEqual([b]);
+    expect(filterVocab([a, b], 'gong chang', 'all', {})).toEqual([a]);
+  });
+  it('saring status', () => {
+    expect(filterVocab([a, b], '', 'hafal', marks)).toEqual([b]);
+    expect(filterVocab([a, b], '', 'baru', marks)).toEqual([a]);
   });
 });

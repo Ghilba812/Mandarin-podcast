@@ -213,6 +213,15 @@ class PlaybackEngine {
     a.seek(Math.max(0, a.time() + d));
   }
 
+  /** Lompat ke detik `t` (scrubber). */
+  seekTo(t: number) {
+    const a = this.adapter;
+    if (!a) return;
+    this.coolUntil = Date.now() + 300;
+    this.ended = -1;
+    a.seek(Math.max(0, t));
+  }
+
   /** Posisi pemutar, detik (0 bila tidak ada media). */
   time() {
     return this.adapter?.time() ?? 0;

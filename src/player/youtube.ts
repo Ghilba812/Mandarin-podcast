@@ -43,7 +43,12 @@ export async function createYouTubeAdapter(el: HTMLElement, videoId: string, ev:
             seek: (t) => player.seekTo(Math.max(0, t), true),
             time: () => (typeof player.getCurrentTime === 'function' ? player.getCurrentTime() : 0),
             duration: () => (typeof player.getDuration === 'function' ? player.getDuration() || 0 : 0),
-            setRate: (r) => player.setPlaybackRate(r),
+            setRate: (r) => {
+              // YouTube hanya menerima kecepatan tertentu; pilih yang terdekat.
+              const rates = typeof player.getAvailablePlaybackRates === 'function' ? player.getAvailablePlaybackRates() : [];
+              const best = rates.length ? rates.reduce((a, b) => (Math.abs(b - r) < Math.abs(a - r) ? b : a)) : r;
+              player.setPlaybackRate(best);
+            },
             destroy: () => {
               try {
                 player.destroy();

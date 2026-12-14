@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatClock, formatTime, today, normalizeHanzi, normalizePinyin, toSeconds, youtubeId } from './text';
+import { formatClock, formatRate, formatTime, today, normalizeHanzi, normalizePinyin, toSeconds, youtubeId } from './text';
 
 describe('toSeconds', () => {
   it.each([
@@ -48,4 +48,13 @@ describe('formatClock', () => {
 
 describe('today', () => {
   it('tanggal lokal YYYY-MM-DD', () => expect(today(new Date(2026, 0, 5))).toBe('2026-01-05'));
+});
+
+describe('formatRate', () => {
+  it.each([
+    [0.75, '0.75×'],
+    [0.9, '0.9×'],
+    [1, '1.0×'],
+    [1.15, '1.15×'],
+  ])('%s → %s', (r, out) => expect(formatRate(r)).toBe(out));
 });

@@ -32,3 +32,27 @@ describe('grade hanzi', () => {
     expect(r.words.find((w) => w.word[0] === '工厂')?.good).toBe(false);
   });
 });
+
+describe('diff per huruf', () => {
+  it('pinyin: huruf bernada asli dipetakan ke benar/salah', () => {
+    const r = grade(line, 'shang ge xingqi wo he tongsi', 'py');
+    const ts = r.words.find((w) => w.word[0] === '同事')!;
+    expect(ts.chars.map((c) => c.c).join('')).toBe('tóngshì');
+    // "tongsi": huruf h hilang
+    expect(ts.chars.filter((c) => c.ok === false).map((c) => c.c)).toEqual(['h']);
+  });
+  it('hanzi: karakter salah saja yang merah', () => {
+    const r = grade(line, '上个星期我和同事去了一家工场', 'hz');
+    const gc = r.words.find((w) => w.word[0] === '工厂')!;
+    expect(gc.chars).toEqual([
+      { c: '工', ok: true },
+      { c: '厂', ok: false },
+    ]);
+  });
+  it('spasi di pinyin netral', () => {
+    const l: Line = { ...line, w: [['很多', 'hěn duō', 'banyak']], zh: '很多', bad: false };
+    const r = grade(l, 'hen duo', 'py');
+    expect(r.words[0].chars.find((c) => c.c === ' ')?.ok).toBeNull();
+    expect(r.score).toBe(100);
+  });
+});

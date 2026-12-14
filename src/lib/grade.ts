@@ -23,8 +23,14 @@ export function lcsMark(expected: string, input: string): boolean[] {
   return ok;
 }
 
+/** Satu huruf/karakter tampilan; ok = null untuk spasi/tanda baca. */
+export interface CharMark {
+  c: string;
+  ok: boolean | null;
+}
+
 export interface GradeResult {
-  words: { word: Word; good: boolean }[];
+  words: { word: Word; good: boolean; chars: CharMark[] }[];
   score: number;
 }
 
@@ -43,8 +49,17 @@ export function grade(line: Line, input: string, type: AnswerType): GradeResult 
   const result = words.map((word, k) => {
     const len = parts[k].length;
     const good = len === 0 || ok.slice(p, p + len).every(Boolean);
+    // Petakan tanda per huruf ke teks asli (pinyin bernada / hanzi) untuk diff visual.
+    let q = p;
+    const chars = Array.from(isPy ? word[1] : word[0]).map((c): CharMark => {
+      const n = (isPy ? normalizePinyin(c) : normalizeHanzi(c)).length;
+      if (!n) return { c, ok: null };
+      const r = ok.slice(q, q + n).every(Boolean);
+      q += n;
+      return { c, ok: r };
+    });
     p += len;
-    return { word, good };
+    return { word, good, chars };
   });
   const hit = ok.filter(Boolean).length;
   const extra = Math.max(0, given.length - hit);

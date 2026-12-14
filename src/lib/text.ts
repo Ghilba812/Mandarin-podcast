@@ -25,6 +25,11 @@ export function formatClock(t: number | null | undefined): string {
   return h ? `${h}:${mm}:${ss}` : `${mm}:${ss}`;
 }
 
+/** Kecepatan → "0.75×", "1.0×", "1.15×". */
+export function formatRate(r: number): string {
+  return `${Number.isInteger(r) ? r.toFixed(1) : String(r)}×`;
+}
+
 /** Ambil ID video dari berbagai bentuk link YouTube. */
 export function youtubeId(url: string | null | undefined): string | null {
   const u = String(url ?? '').trim();

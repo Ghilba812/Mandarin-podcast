@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import type { Lesson, Progress, SourceType, Word } from '@/lib/types';
 import { makeVocab, review, type VocabItem } from '@/lib/vocab';
 import { today, youtubeId } from '@/lib/text';
+import { markOnSave, setMark, type Marks, type Mastery } from '@/lib/mastery';
 import type { GradeResult } from '@/lib/grade';
 import { BUILTIN_LESSONS } from '@/lib/lesson/builtin';
 import {
@@ -21,6 +22,9 @@ export interface WordPick {
   /** Indeks kalimat asal. */
   line: number;
 }
+
+export type Panel = 'library' | 'import' | 'vocab' | null;
+export type ImportTab = 'json' | 'youtube' | 'file';
 
 export interface Toast {
   text: string;
@@ -48,6 +52,16 @@ interface AppState {
   /** Jenis file lokal yang termuat; null = belum ada file. */
   fileKind: 'audio' | 'video' | null;
   vocab: VocabItem[];
+  /** Status penguasaan kata (selain "baru"). */
+  marks: Marks;
+  /** Skor mode Tulis sejak pelajaran dibuka (akurasi sesi). */
+  session: number[];
+  /** Kalimat (indeks awal kartu) yang artinya dibuka di mode Baca. */
+  openTr: number[];
+  /** Kolom kanan (Media + Inspektur) terbuka di layar < 1024 px. */
+  drawer: boolean;
+  panel: Panel;
+  importTab: ImportTab;
   toast: Toast | null;
 
   loadLibrary: () => Promise<void>;
@@ -72,6 +86,11 @@ interface AppState {
   toggleVocab: (word: Word, line: number) => Promise<void>;
   removeVocab: (hz: string) => Promise<void>;
   reviewVocab: (hz: string, ok: boolean) => Promise<void>;
+  loadMarks: () => Promise<void>;
+  setMastery: (hz: string, m: Mastery) => Promise<void>;
+  toggleTr: (from: number) => void;
+  setDrawer: (v: boolean) => void;
+  openPanel: (p: Panel, tab?: ImportTab) => void;
   notify: (text: string) => void;
 }
 
@@ -96,6 +115,12 @@ export const useApp = create<AppState>()((set, get) => ({
   mediaRev: 0,
   fileKind: null,
   vocab: [],
+  marks: {},
+  session: [],
+  openTr: [],
+  drawer: false,
+  panel: null,
+  importTab: 'json',
   toast: null,
 
   async loadLibrary() {
@@ -132,6 +157,8 @@ export const useApp = create<AppState>()((set, get) => ({
       src: lesson.source.type,
       ytUrl,
       fileKind: null,
+      session: [],
+      openTr: [],
     });
   },
 
@@ -152,7 +179,7 @@ export const useApp = create<AppState>()((set, get) => ({
     const { lesson, progress } = get();
     if (!lesson) return;
     const p = { ...progress, sc: { ...progress.sc, [i]: score } };
-    set({ progress: p });
+    set({ progress: p, session: [...get().session, score] });
     saveProgressSoon(lesson.id, p);
   },
 
@@ -174,6 +201,7 @@ export const useApp = create<AppState>()((set, get) => ({
       const n = await store.importBackup(raw);
       await get().loadLibrary();
       await get().loadVocab();
+      await get().loadMarks();
       return `Cadangan dipulihkan: ${n} pelajaran.`;
     }
     const draft = normalizeLesson(raw, link);
@@ -207,6 +235,7 @@ export const useApp = create<AppState>()((set, get) => ({
     const n = await store.importBackup(raw);
     await get().loadLibrary();
     await get().loadVocab();
+    await get().loadMarks();
     return `Cadangan dipulihkan: ${n} pelajaran.`;
   },
 
@@ -260,7 +289,9 @@ export const useApp = create<AppState>()((set, get) => ({
     if (!lesson) return;
     const l = lesson.lines[line];
     const item = makeVocab(word, { lesson, line, zh: l?.zh ?? '', tr: l?.tr ?? '', s: l?.s ?? null }, today());
-    set({ vocab: [item, ...vocab] });
+    const marks = markOnSave(get().marks, hz);
+    if (marks !== get().marks) void store.putMastery(hz, 'belajar').catch(() => {});
+    set({ vocab: [item, ...vocab], marks });
     get().notify(`Disimpan ke kosakata: ${hz}`);
     await store.putVocab(item).catch(() => get().notify('Gagal menyimpan ke browser.'));
   },
@@ -278,6 +309,27 @@ export const useApp = create<AppState>()((set, get) => ({
     set({ vocab: get().vocab.map((v) => (v.hz === hz ? next : v)) });
     await store.putVocab(next).catch(() => {});
   },
+
+  async loadMarks() {
+    try {
+      set({ marks: await store.listMastery() });
+    } catch {
+      /* IndexedDB tidak tersedia */
+    }
+  },
+
+  async setMastery(hz, m) {
+    set({ marks: setMark(get().marks, hz, m) });
+    await store.putMastery(hz, m).catch(() => {});
+  },
+
+  toggleTr(from) {
+    const o = get().openTr;
+    set({ openTr: o.includes(from) ? o.filter((x) => x !== from) : [...o, from] });
+  },
+
+  setDrawer: (drawer) => set({ drawer }),
+  openPanel: (panel, tab) => set(tab ? { panel, importTab: tab } : { panel }),
 
   notify(text) {
     set({ toast: { text, id: Date.now() } });

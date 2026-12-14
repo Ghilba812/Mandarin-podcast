@@ -31,26 +31,30 @@ Audio saja ───────┘                                          │
 | TTS | `src/lib/tts.ts` + loop di `engine.ts` | `speechSynthesis` zh-CN per kalimat |
 | Mesin sinkron | `src/player/engine.ts`, `sync.ts` | pencarian biner `s`; jeda otomatis di `e`; ulang N×; offset global |
 | Penilaian Tulis | `src/lib/grade.ts` | LCS per karakter → per kata; pinyin tanpa nada, ü = v |
-| Penyimpanan | `src/lib/db.ts` | stores: `lessons`, `media`, `progress`, `vocab` (DB versi 2) |
-| Bank kata | `src/lib/vocab.ts`, `VocabPanel.tsx` | satu entri per hanzi + kalimat/detik asal; Leitner 1/3/7/14/30 hari; CSV (BOM UTF-8) |
-| Kartu transkrip | `src/lib/lesson/blocks.ts`, `Transcript.tsx` | per kalimat, atau per paragraf dengan field `group` |
+| Penyimpanan | `src/lib/db.ts` | stores: `lessons`, `media`, `progress`, `vocab`, `mastery` (DB versi 3); cadangan JSON memuat semuanya kecuali media |
+| Bank kata | `src/lib/vocab.ts`, `VocabDialog.tsx` | satu entri per hanzi + kalimat/detik asal; Leitner 1/3/7/14/30 hari; CSV (BOM UTF-8) |
+| Status kata | `src/lib/mastery.ts` | Baru / Belajar / Hafal per hanzi; yang tidak tercatat = Baru; disimpan ke Bank Kata → Belajar |
+| Kartu transkrip | `src/lib/lesson/blocks.ts`, `modes/ReadView.tsx` | per kalimat, atau per paragraf dengan field `group` |
 
 ## Mode
 
 | Mode | Perilaku |
 | --- | --- |
-| Dengar | Putar terus; ulang tiap kalimat N×, jeda, bacakan terjemahan (TTS), lanjut ke pelajaran berikutnya |
-| Baca | Kartu transkrip + video mini; hover kata → arti; klik kata → panel kata (Lafalkan, Simpan); ▶ MM:SS → lompat dan putar |
-| Tulis | Putar satu kalimat lalu berhenti; ketik pinyin/hanzi; kata benar hijau, salah merah; skor disimpan |
+| Dengar | Panggung tengah: satu kalimat besar (+ kalimat sebelum/sesudah samar), arti bisa dibuka; ulang 1×/2×/3×, jeda 0–5 dtk, bacakan arti (TTS), lanjut otomatis ke pelajaran berikutnya |
+| Baca | Transkrip per kalimat / per paragraf; hover kata → arti; klik kata → Inspektur Kata; ▶ MM:SS, Dengar, Arti per blok; Semua Arti global |
+| Tulis | Dikte satu kalimat, berhenti otomatis di `e`; ketik pinyin (tanpa nada, ü = v) atau hanzi; diff per huruf hijau/merah; akurasi sesi + jumlah kalimat ≥ 80% |
 
 ## Tata letak
 
-Mengikuti `docs/references/dudu_reader_baca_dengar_mandarin_interaktif.html` (tampilannya saja; kamus dan tokenizer-nya tidak dipakai, arti kata tetap dari `w`).
+Kontrak visual ada di `DESIGN.md` (token warna, tipografi, jarak, gerak, aturan anti-slop). Referensi DuDu Reader (`docs/references/`) sudah **tidak dipakai** sebagai acuan tampilan; filenya disimpan hanya sebagai arsip.
 
-- **Toolbar atas**: Pinyin on/off, Per kalimat ↔ Per paragraf (butuh `group`; mode Tulis selalu per kalimat), Semua arti, Kosakata (n), Pustaka, Impor.
-- **Kartu**: nomor, ▶ MM:SS, Dengar (TTS kalimat/paragraf), Arti (buka/tutup per kartu). Kartu aktif disorot; di paragraf, kalimat aktif disorot juga.
-- **Dock bawah**: sumber YouTube / Audio Lokal / Suara AI untuk pelajaran yang sama, Putar/Jeda, −5/+5 dtk (Suara AI: kalimat sebelum/berikut), waktu, kecepatan, Loop, Auto-scroll, Video, kolom link YouTube + Muat. Tingginya diterbitkan sebagai `--dock-h`.
-- **Video mini** mengambang di pojok kanan bawah; saat disembunyikan tetap terpasang (1 px) agar suara jalan.
+- **App bar 52 px** (`AppBar.tsx`): Pustaka, judul pelajaran, pil progres · Dengar | Baca | Tulis · Pinyin Mati / Kata Baru / Semua, Kosakata (badge jatuh tempo), + Impor. Di HP, mode pindah ke baris kedua dan pinyin ke popover.
+- **Ruang kerja ≥ 1024 px**: dua kolom 65/35. Kiri = mode aktif. Kanan sticky (`Companion.tsx`) = Media 16:9 (`MediaPanel.tsx`, bisa "Audio saja") + Inspektur Kata (`Inspector.tsx`: hanzi, pinyin, arti, kalimat asal, Lafalkan, status 3 tingkat, Simpan ke Bank Kata).
+- **< 1024 px**: kolom kanan jadi drawer dari kanan; terbuka sendiri saat kata diketuk. Drawer selalu terpasang agar pemutar tidak berhenti.
+- **Pemutar tidak pernah menutupi teks.** Saat disembunyikan, elemen pemutar tetap terpasang (1 px, `.media-mount.collapsed`) supaya suara jalan.
+- **Dock bawah** (`Dock.tsx`): sumber YouTube / Lokal / AI, −5 · Putar · +5 (Suara AI: kalimat sebelum/berikut), timeline (detik, atau nomor kalimat untuk Suara AI), kecepatan 0.75–1.25, Loop Kalimat, Auto-Scroll. Link YouTube dan file lokal dipasang lewat dialog Impor. Tingginya diterbitkan sebagai `--dock-h`.
+- **Panel**: Pustaka (sheet kiri), Impor (dialog: JSON, YouTube, file), Bank Kata (dialog: Ulasan Hari Ini, Semua Kosakata). Semuanya dibuka lewat `openPanel` di store.
+- **Pintasan**: Spasi, ←/→, R, T (arti kalimat aktif), 1/2/3 (status kata), S (simpan kata), Esc. Mati saat mengetik atau saat dialog terbuka.
 
 ## Batasan
 

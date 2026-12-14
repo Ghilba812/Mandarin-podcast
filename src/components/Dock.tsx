@@ -1,29 +1,32 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { ListEnd, Pause, Play, Repeat1, RotateCcw, RotateCw } from 'lucide-react';
 import type { SourceType } from '@/lib/types';
-import { formatClock } from '@/lib/text';
+import { formatClock, formatRate } from '@/lib/text';
+import { SPEEDS } from '@/lib/tts';
 import { engine } from '@/player/engine';
 import { useApp } from '@/store/app';
 import { useSettings } from '@/store/settings';
+import { Button } from '@/components/ui/button';
+import { Slider } from '@/components/ui/slider';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Segmented } from './Segmented';
 
-const SOURCES: { id: SourceType; label: string }[] = [
-  { id: 'youtube', label: '▶ YouTube' },
-  { id: 'file', label: '📁 Audio Lokal' },
-  { id: 'tts', label: '🗣 Suara AI' },
+const SOURCES: { value: SourceType; label: string; short: string }[] = [
+  { value: 'youtube', label: 'YouTube', short: 'YouTube' },
+  { value: 'file', label: 'Audio Lokal', short: 'Lokal' },
+  { value: 'tts', label: 'Suara AI', short: 'AI' },
 ];
 
-/** Dock pemutar di bawah layar. */
+/** Dock audio di bawah layar: sumber, transport, timeline, kecepatan, Loop, Auto-scroll. */
 export function Dock() {
   const playing = useApp((s) => s.playing);
   const src = useApp((s) => s.src);
   const ytUrl = useApp((s) => s.ytUrl);
   const fileKind = useApp((s) => s.fileKind);
-  const { rate, loop, autoScroll, showVideo, update } = useSettings();
-  const picker = useRef<HTMLInputElement>(null);
-  const ytInput = useRef<HTMLInputElement>(null);
-  const [link, setLink] = useState('');
+  const { rate, loop, autoScroll, update } = useSettings();
   const dock = useRef<HTMLElement>(null);
 
-  // Tinggi dock (berubah saat membungkus di layar sempit) → --dock-h untuk video mini, panel kata, dan padding halaman.
+  // Tinggi dock nyata (membungkus di layar sempit) → --dock-h.
   useEffect(() => {
     const el = dock.current;
     if (!el) return;
@@ -35,131 +38,171 @@ export function Dock() {
   const choose = (id: SourceType) => {
     engine.pauseAll();
     useApp.getState().setSrc(id);
-    if (id === 'youtube' && !ytUrl) {
-      useApp.getState().notify('Tempel link YouTube di kolom kanan bawah, lalu tekan Muat.');
-      ytInput.current?.focus();
-    }
-    if (id === 'tts') useApp.getState().notify('Suara AI: tekan Putar untuk membacakan kalimat berurutan.');
   };
 
   const play = () => {
-    if (src === 'file' && !fileKind) return picker.current?.click();
-    if (src === 'youtube' && !ytUrl) return ytInput.current?.focus();
+    const app = useApp.getState();
+    if (src === 'file' && !fileKind) return app.openPanel('import', 'file');
+    if (src === 'youtube' && !ytUrl) return app.openPanel('import', 'youtube');
     engine.toggle();
   };
 
-  const load = async (e: FormEvent) => {
-    e.preventDefault();
-    const err = await useApp.getState().loadYouTube(link);
-    if (err) return useApp.getState().notify(err);
-    setLink('');
-    update({ showVideo: true });
-    useApp.getState().notify('Video YouTube dimuat.');
-  };
-
-  const hasVideo = (src === 'youtube' && !!ytUrl) || (src === 'file' && fileKind === 'video');
+  const tts = src === 'tts';
 
   return (
-    <footer className="dock" ref={dock}>
-      <div className="dock-in">
-        <div className="dock-g">
-          <div className="seg" role="group" aria-label="Sumber suara">
-            {SOURCES.map((s) => (
-              <button key={s.id} aria-pressed={src === s.id} onClick={() => choose(s.id)}>
-                {s.label}
-              </button>
-            ))}
-          </div>
-          <button className="dbtn pri" onClick={play}>
-            {playing ? '⏸ Jeda' : '▶ Putar'}
-          </button>
+    <footer
+      ref={dock}
+      className="fixed inset-x-0 bottom-0 z-20 border-t border-hairline bg-surface pb-[env(safe-area-inset-bottom)]"
+      aria-label="Pemutar"
+    >
+      <div className="mx-auto grid max-w-[1600px] grid-cols-[minmax(0,1fr)] items-center gap-x-4 gap-y-1 px-3 py-2 md:h-16 md:grid-cols-[auto_minmax(0,1fr)_auto] md:px-4 md:py-0">
+        <Segmented
+          label="Sumber suara"
+          size="sm"
+          value={src}
+          onChange={choose}
+          options={SOURCES.map((s) => ({ value: s.value, label: s.short, aria: s.label, title: s.label }))}
+          className="order-2 hidden md:order-none md:inline-flex"
+        />
+
+        <div className="flex min-w-0 items-center gap-1 md:gap-2">
+          <Button variant="ghost" size="icon" onClick={() => engine.seekBy(-5)} aria-label={tts ? 'Kalimat sebelumnya' : 'Mundur 5 detik'} title={tts ? 'Kalimat sebelumnya' : '−5 detik'}>
+            <RotateCcw />
+          </Button>
           <button
-            className="dbtn"
-            onClick={() => engine.seekBy(-5)}
-            title={src === 'tts' ? 'Kalimat sebelumnya' : 'Mundur 5 detik'}
+            type="button"
+            onClick={play}
+            aria-label={playing ? 'Jeda (Spasi)' : 'Putar (Spasi)'}
+            className="press grid size-11 shrink-0 place-items-center rounded-full bg-vermilion text-white hover:bg-[var(--accent-press)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vermilion"
           >
-            −5d
+            {playing ? <Pause className="size-5 fill-current" /> : <Play className="ml-0.5 size-5 fill-current" />}
           </button>
-          <button className="dbtn" onClick={() => engine.seekBy(5)} title={src === 'tts' ? 'Kalimat berikutnya' : 'Maju 5 detik'}>
-            +5d
-          </button>
-          <Clock />
-          <select
-            className="dsel"
-            value={rate}
-            onChange={(e) => update({ rate: Number(e.target.value) })}
-            aria-label="Kecepatan"
-          >
-            {[0.5, 0.75, 1, 1.25].map((r) => (
-              <option key={r} value={r}>
-                {r}×
-              </option>
-            ))}
-          </select>
-          <button className="dbtn" aria-pressed={loop} onClick={() => update({ loop: !loop })} title="Ulang kalimat aktif terus">
-            🔁 Loop
-          </button>
-          <button className="dbtn" aria-pressed={autoScroll} onClick={() => update({ autoScroll: !autoScroll })}>
-            ⇅ Auto-scroll
-          </button>
-          <button
-            className="dbtn"
-            aria-pressed={showVideo && hasVideo}
-            disabled={!hasVideo}
-            onClick={() => update({ showVideo: !showVideo })}
-            title={hasVideo ? 'Tampilkan/sembunyikan video mini' : 'Tidak ada video untuk sumber ini'}
-          >
-            🎥 Video
-          </button>
-          {src === 'file' && (
-            <button className="dbtn" onClick={() => picker.current?.click()}>
-              📂 {fileKind ? 'Ganti file' : 'Pilih file'}
-            </button>
-          )}
-          <input
-            ref={picker}
-            type="file"
-            accept="audio/*,video/*"
-            hidden
-            onChange={(e) => {
-              const f = e.target.files?.[0];
-              e.target.value = '';
-              if (f) void useApp.getState().setMedia(f).then(() => useApp.getState().notify(`File dimuat: ${f.name}`));
-            }}
-          />
+          <Button variant="ghost" size="icon" onClick={() => engine.seekBy(5)} aria-label={tts ? 'Kalimat berikutnya' : 'Maju 5 detik'} title={tts ? 'Kalimat berikutnya' : '+5 detik'}>
+            <RotateCw />
+          </Button>
+          <Timeline />
         </div>
-        <form className="dock-yt" onSubmit={load}>
-          <input
-            ref={ytInput}
-            value={link}
-            onChange={(e) => setLink(e.target.value)}
-            placeholder="Tempel link YouTube…"
-            aria-label="Link YouTube"
-            inputMode="url"
+
+        <div className="flex items-center justify-between gap-1 md:justify-end">
+          <Segmented
+            label="Sumber suara"
+            size="sm"
+            value={src}
+            onChange={choose}
+            options={SOURCES.map((s) => ({ value: s.value, label: s.short, aria: s.label, title: s.label }))}
+            className="md:hidden"
           />
-          <button className="dbtn">Muat</button>
-        </form>
+          <div className="flex items-center gap-1">
+            <Popover>
+              <PopoverTrigger asChild>
+                <Button variant="ghost" size="sm" className="num h-10 px-2.5" aria-label={`Kecepatan ${formatRate(rate)}`}>
+                  {formatRate(rate)}
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent align="end" side="top" className="w-auto p-2">
+                <div className="px-1 pb-2 text-xs font-semibold text-ink-2">Kecepatan</div>
+                <Segmented
+                  label="Kecepatan"
+                  size="sm"
+                  value={String(rate)}
+                  onChange={(v) => update({ rate: Number(v) })}
+                  options={SPEEDS.map((r) => ({ value: String(r), label: <span className="num">{formatRate(r)}</span> }))}
+                />
+              </PopoverContent>
+            </Popover>
+            <Button
+              variant="ghost"
+              size="sm"
+              className="h-10 px-2.5 aria-pressed:bg-subtle aria-pressed:text-vermilion"
+              aria-pressed={loop}
+              onClick={() => update({ loop: !loop })}
+              title="Ulang kalimat aktif terus"
+            >
+              <Repeat1 />
+              <span className="hidden xl:inline">Loop Kalimat</span>
+              <span className="sr-only xl:hidden">Loop Kalimat</span>
+            </Button>
+            <Button
+              variant="ghost"
+              size="sm"
+              className="h-10 px-2.5 aria-pressed:bg-subtle aria-pressed:text-vermilion"
+              aria-pressed={autoScroll}
+              onClick={() => update({ autoScroll: !autoScroll })}
+              title="Gulir otomatis ke kalimat yang diputar"
+            >
+              <ListEnd />
+              <span className="hidden xl:inline">Auto-Scroll</span>
+              <span className="sr-only xl:hidden">Auto-Scroll</span>
+            </Button>
+          </div>
+        </div>
       </div>
     </footer>
   );
 }
 
-/** Waktu berjalan; untuk Suara AI menampilkan nomor kalimat. */
-function Clock() {
+/** Timeline: detik untuk media, nomor kalimat untuk Suara AI. */
+function Timeline() {
   const src = useApp((s) => s.src);
   const index = useApp((s) => s.index);
   const total = useApp((s) => s.lesson?.lines.length ?? 0);
   const [t, setT] = useState({ now: 0, dur: 0 });
+  const [drag, setDrag] = useState<number | null>(null);
+  const tts = src === 'tts';
 
   useEffect(() => {
-    if (src === 'tts') return;
-    const id = setInterval(() => setT({ now: engine.time(), dur: engine.duration() }), 250);
+    if (tts) return;
+    const id = setInterval(() => {
+      const now = engine.time();
+      const dur = engine.duration();
+      setT((p) => (Math.abs(p.now - now) < 0.2 && p.dur === dur ? p : { now, dur }));
+    }, 250);
     return () => clearInterval(id);
-  }, [src]);
+  }, [tts]);
 
+  if (tts) {
+    const v = drag ?? index;
+    return (
+      <div className="flex min-w-0 flex-1 items-center gap-3 pl-1">
+        <span className="num w-10 text-right text-xs text-ink-2">{v + 1}</span>
+        <Slider
+          aria-label="Kalimat"
+          min={0}
+          max={Math.max(0, total - 1)}
+          step={1}
+          value={[v]}
+          onValueChange={([x]) => setDrag(x)}
+          onValueCommit={([x]) => {
+            setDrag(null);
+            if (useApp.getState().playing) engine.playLine(x);
+            else useApp.getState().setIndex(x);
+          }}
+          className="flex-1"
+        />
+        <span className="num w-10 text-xs text-ink-2">{total}</span>
+      </div>
+    );
+  }
+
+  const v = drag ?? t.now;
   return (
-    <span className="clock" aria-live="off">
-      {src === 'tts' ? `Kalimat ${index + 1} / ${total}` : `${formatClock(t.now)} / ${formatClock(t.dur)}`}
-    </span>
+    <div className="flex min-w-0 flex-1 items-center gap-3 pl-1">
+      <span className="num w-11 text-right text-xs text-ink-2">{formatClock(v)}</span>
+      <Slider
+        aria-label="Posisi pemutaran"
+        min={0}
+        max={Math.max(1, t.dur)}
+        step={0.1}
+        value={[Math.min(v, Math.max(1, t.dur))]}
+        disabled={!t.dur}
+        onValueChange={([x]) => setDrag(x)}
+        onValueCommit={([x]) => {
+          setDrag(null);
+          engine.seekTo(x);
+        }}
+        className="flex-1"
+      />
+      <span className="num w-11 text-xs text-ink-2">{formatClock(t.dur)}</span>
+    </div>
   );
 }

@@ -1,4 +1,6 @@
 import type { Word } from './types';
+import { masteryOf, type Marks, type Mastery } from './mastery';
+import { normalizePinyin } from './text';
 
 /** Satu kata di bank kata, beserta kalimat dan detik asalnya. */
 export interface VocabItem {
@@ -68,11 +70,31 @@ export function review(item: VocabItem, ok: boolean, today: string): VocabItem {
 
 export const isDue = (item: Pick<VocabItem, 'due'>, today: string) => item.due <= today;
 
+/** Jumlah kata yang jatuh tempo hari ini (badge Kosakata). */
+export const dueCount = (items: Pick<VocabItem, 'due'>[], today: string) => items.filter((v) => isDue(v, today)).length;
+
+/** Tanggal ulasan terdekat yang belum jatuh tempo, atau null. */
+export function nextDue(items: Pick<VocabItem, 'due'>[], today: string): string | null {
+  const later = items.map((v) => v.due).filter((d) => d > today).sort();
+  return later[0] ?? null;
+}
+
 /** Kartu untuk latihan: yang jatuh tempo (paling lama dulu); kalau tidak ada, semua kata (terbaru dulu). */
 export function studyDeck(items: VocabItem[], today: string): { cards: VocabItem[]; due: boolean } {
   const due = items.filter((v) => isDue(v, today)).sort((a, b) => a.due.localeCompare(b.due) || a.added - b.added);
   if (due.length) return { cards: due, due: true };
   return { cards: [...items].sort((a, b) => b.added - a.added), due: false };
+}
+
+/** Cari (hanzi, pinyin tanpa nada, arti) + saring status penguasaan. */
+export function filterVocab(items: VocabItem[], query: string, mastery: Mastery | 'all', marks: Marks): VocabItem[] {
+  const q = query.trim().toLowerCase();
+  const qp = normalizePinyin(q);
+  return items.filter((v) => {
+    if (mastery !== 'all' && masteryOf(marks, v.hz) !== mastery) return false;
+    if (!q) return true;
+    return v.hz.includes(q) || v.tr.toLowerCase().includes(q) || (!!qp && normalizePinyin(v.py).includes(qp));
+  });
 }
 
 const cell = (v: string | number | null) => `"${String(v ?? '').replace(/"/g, '""')}"`;
