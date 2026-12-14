@@ -1,0 +1,4 @@
+# Cloudflare Pages: `npm run deploy` (perlu `npx wrangler login` sekali).
+name = "teh-sore"
+pages_build_output_dir = "dist"
+compatibility_date = "2026-12-01"

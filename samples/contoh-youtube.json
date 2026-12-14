@@ -1,0 +1,25 @@
+{
+  "v": 1,
+  "title": "去工厂考察 · Survei ke pabrik (contoh)",
+  "source": { "type": "youtube", "url": "https://www.youtube.com/watch?v=XXXXXXXXXXX" },
+  "level": "HSK3",
+  "summary": "Contoh format. Ganti source.url dengan video Mandarin sungguhan dan sesuaikan timestamp.",
+  "lines": [
+    {
+      "s": 3.2,
+      "e": 7.9,
+      "zh": "上个星期，我和同事去了一家工厂。",
+      "py": "shàng ge xīngqī, wǒ hé tóngshì qù le yì jiā gōngchǎng.",
+      "tr": "Minggu lalu saya dan rekan kerja pergi ke sebuah pabrik.",
+      "w": [["上","shàng","lalu"],["个","ge","(kata bantu)"],["星期","xīngqī","minggu"],["，"],["我","wǒ","saya"],["和","hé","dan"],["同事","tóngshì","rekan kerja"],["去","qù","pergi"],["了","le","(sudah)"],["一","yì","satu"],["家","jiā","(kata bantu usaha)"],["工厂","gōngchǎng","pabrik"],["。"]]
+    },
+    {
+      "s": 8.1,
+      "zh": "工厂很干净，工人也很专业。",
+      "py": "gōngchǎng hěn gānjìng, gōngrén yě hěn zhuānyè.",
+      "tr": "Pabriknya bersih, pekerjanya juga profesional.",
+      "w": [["工厂","gōngchǎng","pabrik"],["很","hěn","sangat"],["干净","gānjìng","bersih"],["，"],["工人","gōngrén","pekerja"],["也","yě","juga"],["很","hěn","sangat"],["专业","zhuānyè","profesional"],["。"]],
+      "note": "也 (yě) = juga; selalu diletakkan sebelum kata kerja/sifat."
+    }
+  ]
+}
