@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { BookOpen, Download, Play, Search, Trash2, Volume2 } from 'lucide-react';
 import { MASTERY, masteryOf, type Mastery } from '@/lib/mastery';
 import { dueCount, filterVocab, INTERVALS, nextDue, studyDeck, toCsv, type VocabItem } from '@/lib/vocab';
@@ -156,33 +156,7 @@ function Review() {
       </div>
       <Progress value={(i / cards.length) * 100} className="mt-2 h-1" aria-label="Progres ulasan" />
 
-      <button
-        type="button"
-        onClick={() => setFlip((f) => !f)}
-        className="press mt-5 flex min-h-[260px] w-full flex-col items-center justify-center gap-3 rounded-xl border border-hairline bg-surface px-6 py-8 text-center outline-none focus-visible:outline-2 focus-visible:outline-vermilion"
-        aria-label={flip ? 'Sembunyikan jawaban' : 'Tampilkan jawaban'}
-      >
-        <span className="font-zh text-[52px] leading-none font-semibold">{c.hz}</span>
-        <span className="font-zh text-[17px] leading-relaxed text-ink-2">
-          {parts.map((p, k) => (
-            <span key={k}>
-              {p}
-              {k < parts.length - 1 && <span className="rounded-sm bg-learn px-0.5 text-learn-ink">{c.hz}</span>}
-            </span>
-          ))}
-        </span>
-        {flip ? (
-          <span className="mt-2 flex flex-col items-center gap-1 border-t border-hairline pt-4">
-            <span className="text-[18px] font-semibold text-accent-ink">{c.py}</span>
-            <span className="text-[16px] text-pretty">{c.tr || '—'}</span>
-            {c.ztr && <span className="mt-1 text-[13px] text-pretty text-ink-2">{c.ztr}</span>}
-          </span>
-        ) : (
-          <span className="mt-2 text-xs text-ink-2">
-            Klik kartu atau tekan <span className="kbd">Spasi</span> untuk membalik
-          </span>
-        )}
-      </button>
+      <FlipCard key={c.hz} item={c} parts={parts} flip={flip} onFlip={() => setFlip((f) => !f)} onGrade={(ok) => void grade(ok)} />
 
       <div className="mt-4 flex items-center justify-between gap-2">
         <Button variant="ghost" onClick={() => engine.speak(c.hz, 0.7)} aria-label={`Lafalkan ${c.hz}`}>
@@ -349,5 +323,103 @@ function Empty({ title, text, action }: { title: string; text: string; action: R
       <p className="mt-1 text-[13px] text-pretty text-ink-2">{text}</p>
       <div className="mt-4">{action}</div>
     </div>
+  );
+}
+
+/**
+ * Kartu hafalan: flip 3D (klik/Spasi). Setelah dibalik, geser kanan = Ingat,
+ * geser kiri = Ulangi (HP); tombol dan tombol keyboard 1/2 tetap bekerja.
+ */
+function FlipCard({
+  item: c,
+  parts,
+  flip,
+  onFlip,
+  onGrade,
+}: {
+  item: VocabItem;
+  parts: string[];
+  flip: boolean;
+  onFlip: () => void;
+  onGrade: (ok: boolean) => void;
+}) {
+  const [dx, setDx] = useState(0);
+  const start = useRef<{ x: number } | null>(null);
+  const moved = useRef(false);
+  const hint = flip && Math.abs(dx) > 40 ? (dx > 0 ? 'Ingat' : 'Ulangi') : null;
+
+  return (
+    <div
+      className="flip mt-5 touch-pan-y select-none"
+      onPointerDown={(e) => {
+        start.current = { x: e.clientX };
+        moved.current = false;
+      }}
+      onPointerMove={(e) => {
+        const s0 = start.current;
+        if (!s0 || !flip) return;
+        const d = e.clientX - s0.x;
+        if (Math.abs(d) > 8) moved.current = true;
+        setDx(d);
+      }}
+      onPointerUp={() => {
+        start.current = null;
+        if (flip && Math.abs(dx) > 90) onGrade(dx > 0);
+        setDx(0);
+      }}
+      onPointerCancel={() => {
+        start.current = null;
+        setDx(0);
+      }}
+      style={{ transform: dx ? `translateX(${dx}px) rotate(${dx / 30}deg)` : undefined, transition: dx ? 'none' : 'transform 260ms var(--spring)' }}
+    >
+      <button
+        type="button"
+        onClick={(e) => {
+          if (moved.current) return e.preventDefault();
+          onFlip();
+        }}
+        className="block w-full rounded-xl text-center outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vermilion"
+        aria-label={flip ? `${c.hz}: ${c.py}, ${c.tr}. Klik untuk menyembunyikan jawaban` : `${c.hz}. Klik untuk menampilkan jawaban`}
+      >
+        <div className="flip-inner" data-flipped={flip}>
+          <div className="flip-face flip-front flex min-h-[260px] flex-col items-center justify-center gap-3 rounded-xl border border-hairline bg-surface px-6 py-8">
+            <span className="font-zh text-[52px] leading-none font-semibold">{c.hz}</span>
+            <Context parts={parts} hz={c.hz} />
+            <span className="mt-2 text-xs text-ink-2">
+              Klik kartu atau tekan <span className="kbd">Spasi</span> untuk membalik
+            </span>
+          </div>
+          <div
+            className={cn(
+              'flip-face flip-back flex min-h-[260px] flex-col items-center justify-center gap-2 rounded-xl border bg-surface px-6 py-8 transition-colors',
+              hint === 'Ingat' ? 'border-ok' : hint === 'Ulangi' ? 'border-bad' : 'border-hairline',
+            )}
+          >
+            <span className="font-zh text-[40px] leading-none font-semibold">{c.hz}</span>
+            <span className="text-[18px] font-semibold text-accent-ink">{c.py}</span>
+            <span className="text-[16px] text-pretty">{c.tr || '—'}</span>
+            <Context parts={parts} hz={c.hz} />
+            {c.ztr && <span className="text-[13px] text-pretty text-ink-2">{c.ztr}</span>}
+            <span className={cn('mt-1 h-4 text-xs font-semibold', hint === 'Ingat' ? 'text-ok' : 'text-bad')} aria-hidden>
+              {hint ?? ''}
+            </span>
+          </div>
+        </div>
+      </button>
+    </div>
+  );
+}
+
+function Context({ parts, hz }: { parts: string[]; hz: string }) {
+  return (
+    <span className="font-zh text-[17px] leading-relaxed text-ink-2">
+      {parts.map((p, k) => (
+        <span key={k}>
+          {p}
+          {k < parts.length - 1 && <span className="rounded-sm bg-learn px-0.5 text-learn-ink">{hz}</span>}
+        </span>
+      ))}
+    </span>
   );
 }

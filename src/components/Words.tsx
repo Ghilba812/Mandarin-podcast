@@ -49,7 +49,8 @@ export function Words({
             }}
           >
             {w[0]}
-            {py && <rt>{w[1]}</rt>}
+            {/* Mode Kata Baru: pinyin kata Hafal disembunyikan tanpa mengubah tata letak. */}
+            {pinyin !== 'off' && <rt className={py ? undefined : 'rt-hide'}>{w[1]}</rt>}
           </ruby>
         );
       })}

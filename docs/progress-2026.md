@@ -32,10 +32,10 @@ File ini dipakai untuk melanjutkan pekerjaan bila sesi terputus. Centang = seles
 - [x] Mode gelap "Warm Ink Night" + pilihan Terang/Gelap/Sistem
 
 ### Fase 2 — Pengalaman
-- [ ] HP: Inspektur Kata jadi bottom sheet di atas dock (tidak menutupi dock)
-- [ ] HP: keyboard tidak menutupi hasil dikte (visualViewport)
-- [ ] Pil segmen meluncur, sorotan kalimat aktif + redup ambient, buka-tutup arti halus, flip kartu 3D + geser
-- [ ] Pinyin tanpa pergeseran tata letak antara Semua ↔ Kata Baru
+- [x] HP: Inspektur Kata jadi bottom sheet di atas dock (tidak menutupi dock)
+- [x] HP: keyboard tidak menutupi hasil dikte (visualViewport)
+- [x] Pil segmen meluncur, sorotan kalimat aktif + redup ambient, buka-tutup arti halus, flip kartu 3D + geser
+- [x] Pinyin tanpa pergeseran tata letak antara Semua ↔ Kata Baru
 
 ### Fase 3 — Mesin belajar
 - [ ] Pinyin: pemecah suku kata, nada 1–4 + netral, ü/v/u:

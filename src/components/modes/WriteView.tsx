@@ -25,6 +25,11 @@ export function WriteView({ lesson }: { lesson: Lesson }) {
   const { ansType, pinyin, update } = useSettings();
   const [answer, setAnswer] = useState('');
   const input = useRef<HTMLInputElement>(null);
+  const result = useRef<HTMLDivElement>(null);
+  // Setelah dicek, pastikan hasil terlihat (di HP keyboard bisa menutupinya).
+  useEffect(() => {
+    if (checked && feedback) requestAnimationFrame(() => result.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }));
+  }, [checked, feedback]);
 
   useEffect(() => {
     setAnswer('');
@@ -94,6 +99,10 @@ export function WriteView({ lesson }: { lesson: Lesson }) {
         <input
           id="dictation"
           ref={input}
+          onFocus={(e) => {
+            const el = e.currentTarget;
+            if (matchMedia('(pointer: coarse)').matches) setTimeout(() => el.scrollIntoView({ block: 'center', behavior: 'smooth' }), 300);
+          }}
           value={answer}
           onChange={(e) => setAnswer(e.target.value)}
           onKeyDown={(e) => {
@@ -147,7 +156,7 @@ export function WriteView({ lesson }: { lesson: Lesson }) {
         </div>
 
         {checked && feedback && (
-          <div className="mt-6 border-t border-hairline pt-5" aria-live="polite">
+          <div ref={result} className="mt-6 scroll-mb-6 border-t border-hairline pt-5" aria-live="polite">
             <div className="flex items-baseline justify-between gap-4">
               <p className="text-xs font-medium text-ink-2">Hasil</p>
               <p className={cn('num text-[28px] font-semibold', feedback.score >= 80 ? 'text-ok' : 'text-bad')}>

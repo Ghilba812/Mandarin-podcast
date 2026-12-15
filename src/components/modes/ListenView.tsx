@@ -53,7 +53,11 @@ export function ListenView({ lesson }: { lesson: Lesson }) {
             picked={picked?.line === index ? line.w.findIndex((w) => w[0] === picked.word[0]) : -1}
           />
         </p>
-        {s.listenTr && line.tr && <p className="max-w-[56ch] text-[16px] text-pretty text-ink-2">{line.tr}</p>}
+        <div className="reveal" data-open={s.listenTr && !!line.tr} aria-hidden={!s.listenTr}>
+          <div>
+            <p className="max-w-[56ch] text-[16px] text-pretty text-ink-2">{line.tr}</p>
+          </div>
+        </div>
         {next && (
           <button
             type="button"

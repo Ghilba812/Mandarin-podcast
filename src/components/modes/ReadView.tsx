@@ -19,6 +19,7 @@ import { LessonMeta } from './LessonMeta';
 /** Mode Baca: transkrip editorial per kalimat / per paragraf. */
 export function ReadView({ lesson }: { lesson: Lesson }) {
   const index = useApp((s) => s.index);
+  const playing = useApp((s) => s.playing);
   const marks = useApp((s) => s.marks);
   const picked = useApp((s) => s.picked);
   const openTr = useApp((s) => s.openTr);
@@ -76,7 +77,7 @@ export function ReadView({ lesson }: { lesson: Lesson }) {
         <SyncSettings timed={hasTimes(lesson.lines)} />
       </div>
 
-      <div className={cn('flex flex-col gap-1', pinyin === 'off' && 'py-off-list')}>
+      <div className={cn('flex flex-col gap-1', pinyin === 'off' && 'py-off-list', playing && 'ambient')}>
         {blocks.map((b, k) => (
           <BlockRow
             key={`${b.from}-${paragraph}`}
@@ -169,7 +170,7 @@ const BlockRow = memo(function BlockRow(p: RowProps) {
       ref={p.ref}
       aria-current={p.on ? 'true' : undefined}
       className={cn(
-        'group relative grid grid-cols-[52px_minmax(0,1fr)] gap-x-3 rounded-xl border px-3 py-3 md:grid-cols-[60px_minmax(0,1fr)] md:px-4',
+        'block-row group relative grid grid-cols-[52px_minmax(0,1fr)] gap-x-3 rounded-xl border px-3 py-3 md:grid-cols-[60px_minmax(0,1fr)] md:px-4',
         p.on ? 'border-hairline bg-surface' : 'border-transparent hover:bg-surface/60',
       )}
     >
@@ -211,10 +212,12 @@ const BlockRow = memo(function BlockRow(p: RowProps) {
             );
           })}
         </p>
-        {p.showTr && (
-          <p className="mt-1 text-[14.5px] leading-relaxed text-pretty text-ink-2">{b.tr || 'Terjemahan belum ada.'}</p>
-        )}
-        {p.showTr && note && <p className="mt-1.5 text-[13px] text-pretty text-learn-ink">{note}</p>}
+        <div className="reveal" data-open={p.showTr} aria-hidden={!p.showTr}>
+          <div>
+            <p className="mt-1 text-[14.5px] leading-relaxed text-pretty text-ink-2">{b.tr || 'Terjemahan belum ada.'}</p>
+            {note && <p className="mt-1.5 text-[13px] text-pretty text-learn-ink">{note}</p>}
+          </div>
+        </div>
       </div>
 
       <div

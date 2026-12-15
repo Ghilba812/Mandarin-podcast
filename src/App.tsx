@@ -3,6 +3,7 @@ import { useApp } from '@/store/app';
 import { useSettings } from '@/store/settings';
 import { useShortcuts } from '@/hooks/useShortcuts';
 import { useTheme } from '@/hooks/useTheme';
+import { useKeyboard } from '@/hooks/useKeyboard';
 import { AppBar } from '@/components/AppBar';
 import { Companion } from '@/components/Companion';
 import { Dock } from '@/components/Dock';
@@ -36,6 +37,7 @@ export function App() {
 
   useShortcuts();
   useTheme();
+  useKeyboard();
   if (panel) seen[panel] = true;
 
   return (
@@ -52,11 +54,11 @@ export function App() {
           {!lesson ? (
             <p className="py-20 text-center text-[13px] text-ink-2">Memuat pelajaran…</p>
           ) : mode === 'dengar' ? (
-            <ListenView key={lesson.id} lesson={lesson} />
+            <div key={`d${lesson.id}`} className="mode-enter"><ListenView lesson={lesson} /></div>
           ) : mode === 'tulis' ? (
-            <WriteView key={lesson.id} lesson={lesson} />
+            <div key={`t${lesson.id}`} className="mode-enter"><WriteView lesson={lesson} /></div>
           ) : (
-            <ReadView key={lesson.id} lesson={lesson} />
+            <div key={`b${lesson.id}`} className="mode-enter"><ReadView lesson={lesson} /></div>
           )}
         </main>
         <Companion />
