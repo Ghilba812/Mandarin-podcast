@@ -39,12 +39,15 @@ export interface Settings {
   lastBackup: string;
   /** Mode Tulis: nada pinyin wajib benar. */
   toneStrict: boolean;
+  /** Jenis kartu di Ulasan: hanzi→arti, arti→hanzi, dengar, dikte. */
+  cardMode: CardMode;
   /** Mode Dengar: jeda tiru otomatis sepanjang kalimat (shadowing). */
   shadow: boolean;
   /** Migrasi sekali jalan: kata di Bank Kata tanpa status → Belajar. */
   marksMigrated: boolean;
 }
 
+export type CardMode = 'hz' | 'tr' | 'audio' | 'dikte';
 export type Theme = 'light' | 'dark' | 'system';
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -68,6 +71,7 @@ export const DEFAULT_SETTINGS: Settings = {
   theme: 'system',
   lastBackup: '',
   toneStrict: false,
+  cardMode: 'hz',
   shadow: false,
   marksMigrated: false,
 };

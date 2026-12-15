@@ -37,6 +37,8 @@ export interface Lesson {
   lines: Line[];
   added?: number;
   builtin?: boolean;
+  /** Diisi aplikasi: pengguna sudah memeriksa isi buatan AI. Tidak perlu ada di JSON impor. */
+  reviewed?: boolean;
 }
 
 export interface Progress {

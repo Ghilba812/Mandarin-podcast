@@ -2,7 +2,7 @@ import { getApp, useApp } from '@/store/app';
 import { getSettings, useSettings } from '@/store/settings';
 import { hasTimes } from '@/lib/lesson/parse';
 import { cancelSpeech, say, ttsRate } from '@/lib/tts';
-import { effective, lineDur, isControlled, locate } from './sync';
+import { abJump, abStep, effective, lineDur, isControlled, locate, type AB } from './sync';
 import type { MediaAdapter } from './types';
 
 const TICK_MS = 100;
@@ -31,6 +31,9 @@ class PlaybackEngine {
   private waiting = false;
   /** Editor timestamp terbuka: engine tidak memindah kalimat/menjeda sendiri. */
   editing = false;
+  /** Loop A–B aktif (media saja); mengalahkan logika per kalimat. */
+  private ab: AB | null = null;
+  private abSubs = new Set<(ab: AB | null) => void>();
   private ttsRun = 0;
   private autoplay = false;
 
@@ -62,6 +65,7 @@ class PlaybackEngine {
     this.adapter?.destroy();
     this.adapter = null;
     this.waiting = false;
+    if (this.ab) this.setAb(null);
   }
 
   get hasAdapter() {
@@ -69,6 +73,7 @@ class PlaybackEngine {
   }
 
   private onLessonChanged() {
+    if (this.ab) this.setAb(null);
     this.stopTts();
     this.resetLine();
     const l = getApp().lesson;
@@ -92,6 +97,15 @@ class PlaybackEngine {
   private tick() {
     const { lesson, index, playing } = getApp();
     const a = this.adapter;
+    if (a && this.ab && !this.editing) {
+      const to = abJump(this.ab, a.time());
+      if (to != null) a.seek(to);
+      if (lesson && timed()) {
+        const k = locate(lesson.lines, a.time() + getSettings().offset);
+        if (k >= 0 && k !== index) this.goto(k, true);
+      }
+      return;
+    }
     if (!a || !lesson || !timed() || this.waiting || this.editing) return;
     const set = getSettings();
     const t = a.time() + set.offset;
@@ -223,6 +237,23 @@ class PlaybackEngine {
     this.coolUntil = Date.now() + 300;
     this.ended = -1;
     a.seek(Math.max(0, t));
+  }
+
+  /** Tombol A–B: tandai A, tandai B, matikan. Waktu = posisi media (tanpa offset). */
+  abStep() {
+    if (!this.adapter || isTts()) return;
+    this.setAb(abStep(this.ab, this.adapter.time()));
+  }
+  clearAb() {
+    this.setAb(null);
+  }
+  private setAb(ab: AB | null) {
+    this.ab = ab;
+    for (const f of this.abSubs) f(ab);
+  }
+  onAb(f: (ab: AB | null) => void) {
+    this.abSubs.add(f);
+    return () => void this.abSubs.delete(f);
   }
 
   /** Putar/jeda media tanpa logika kalimat (editor timestamp). */

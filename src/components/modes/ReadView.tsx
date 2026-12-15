@@ -1,5 +1,5 @@
 import { memo, useEffect, useMemo, useRef } from 'react';
-import { AlertTriangle, Languages, Play, Settings2, Volume2 } from 'lucide-react';
+import { AlertTriangle, Languages, Play, Settings2, Volume2, Pencil } from 'lucide-react';
 import type { Lesson } from '@/lib/types';
 import type { Marks, PinyinMode } from '@/lib/mastery';
 import { blockOf, buildBlocks, hasGroups, type Block } from '@/lib/lesson/blocks';
@@ -260,6 +260,12 @@ function BlockActions({ block: b, showTr, labels }: { block: Block; showTr: bool
         <Languages />
         {labels && 'Arti'}
       </Button>
+      {!useApp.getState().lesson?.builtin && (
+        <Button variant="ghost" size={size} onClick={() => useApp.getState().openEdit(b.from)} aria-label="Edit kalimat" title="Edit kalimat">
+          <Pencil />
+          {labels && 'Edit'}
+        </Button>
+      )}
     </>
   );
 }

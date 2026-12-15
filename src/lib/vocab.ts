@@ -1,6 +1,7 @@
 import type { Word } from './types';
 import { masteryOf, type Marks, type Mastery } from './mastery';
 import { normalizePinyin } from './text';
+import { syllables } from './pinyin';
 
 /** Satu kata di bank kata, beserta kalimat dan detik asalnya. */
 export interface VocabItem {
@@ -129,4 +130,26 @@ export function toCsv(items: VocabItem[]): string {
   const head = ['Hanzi', 'Pinyin', 'Arti', 'Kalimat', 'Arti kalimat', 'Pelajaran', 'Detik', 'Benar', 'Salah', 'Terakhir'];
   const rows = items.map((v) => [v.hz, v.py, v.tr, v.zh, v.ztr, v.title, v.s == null ? '' : Math.round(v.s * 10) / 10, v.ok ?? 0, v.bad ?? 0, v.last ?? '']);
   return '﻿' + [head, ...rows].map((r) => r.map(cell).join(',')).join('\r\n');
+}
+
+export interface WordAnswer {
+  ok: boolean;
+  /** Huruf benar tapi nada salah/kosong (hanya bermakna untuk jawaban pinyin). */
+  toneOff: boolean;
+  kind: 'hz' | 'py';
+}
+
+/**
+ * Nilai jawaban dikte kata: hanzi harus sama persis; pinyin dibandingkan tanpa nada,
+ * kecuali `strict` (Wajib Nada) — maka nada tiap suku kata juga harus sama.
+ */
+export function checkWordAnswer(item: Pick<VocabItem, 'hz' | 'py'>, input: string, strict = false): WordAnswer {
+  const s = input.trim();
+  if (/\p{Script=Han}/u.test(s)) return { ok: s.replace(/[^\p{Script=Han}]/gu, '') === item.hz.replace(/[^\p{Script=Han}]/gu, ''), toneOff: false, kind: 'hz' };
+  const base = normalizePinyin(s) === normalizePinyin(item.py) && !!normalizePinyin(s);
+  if (!base) return { ok: false, toneOff: false, kind: 'py' };
+  const want = syllables(item.py);
+  const got = syllables(s);
+  const toneOff = !!want && !!got && (want.length !== got.length || want.some((w, k) => w.tone !== got[k].tone));
+  return { ok: strict ? !toneOff : true, toneOff, kind: 'py' };
 }

@@ -123,3 +123,18 @@ describe('riwayat ulasan', () => {
     expect(readyToMaster({ box: 4, streak: 1 })).toBe(false);
   });
 });
+
+describe('dikte kata', () => {
+  it('hanzi persis; pinyin tanpa nada di mode biasa; Wajib Nada memeriksa nada', async () => {
+    const { checkWordAnswer } = await import('./vocab');
+    const w = { hz: '工厂', py: 'gōngchǎng' };
+    expect(checkWordAnswer(w, '工厂').ok).toBe(true);
+    expect(checkWordAnswer(w, '工场').ok).toBe(false);
+    expect(checkWordAnswer(w, 'gongchang')).toEqual({ ok: true, toneOff: true, kind: 'py' });
+    expect(checkWordAnswer(w, 'gong1chang3')).toEqual({ ok: true, toneOff: false, kind: 'py' });
+    expect(checkWordAnswer(w, 'gongchang', true).ok).toBe(false);
+    expect(checkWordAnswer(w, 'gōng chǎng', true).ok).toBe(true);
+    expect(checkWordAnswer(w, 'gongcheng').ok).toBe(false);
+    expect(checkWordAnswer(w, '').ok).toBe(false);
+  });
+});

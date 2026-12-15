@@ -4,6 +4,7 @@ import type { SourceType } from '@/lib/types';
 import { formatClock, formatRate } from '@/lib/text';
 import { SPEEDS } from '@/lib/tts';
 import { engine } from '@/player/engine';
+import type { AB } from '@/player/sync';
 import { useApp } from '@/store/app';
 import { useSettings } from '@/store/settings';
 import { Button } from '@/components/ui/button';
@@ -110,6 +111,7 @@ export function Dock() {
                 />
               </PopoverContent>
             </Popover>
+            <AbButton />
             <Button
               variant="ghost"
               size="sm"
@@ -204,5 +206,28 @@ function Timeline() {
       />
       <span className="num w-11 text-xs text-ink-2">{formatClock(t.dur)}</span>
     </div>
+  );
+}
+
+/** Loop A–B bebas untuk YouTube/file: klik 1 = A, klik 2 = B, klik 3 = mati. */
+function AbButton() {
+  const src = useApp((s) => s.src);
+  const [ab, setAb] = useState<AB | null>(null);
+  useEffect(() => engine.onAb(setAb), []);
+  if (src === 'tts') return null;
+  const label = !ab ? 'A–B' : ab.b == null ? `A ${formatClock(ab.a)} → B?` : `${formatClock(ab.a)}–${formatClock(ab.b)}`;
+  const title = !ab ? 'Loop A–B: klik di titik awal' : ab.b == null ? 'Klik lagi di titik akhir' : 'Klik untuk mematikan loop A–B';
+  return (
+    <Button
+      variant="ghost"
+      size="sm"
+      className="num h-10 px-2.5 text-xs aria-pressed:bg-subtle aria-pressed:text-accent-ink"
+      aria-pressed={!!ab}
+      onClick={() => engine.abStep()}
+      title={title}
+      aria-label={title}
+    >
+      {label}
+    </Button>
   );
 }

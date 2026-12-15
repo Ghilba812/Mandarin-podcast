@@ -88,3 +88,30 @@ describe('cadangan', () => {
     expect((await store.listLessons()).length).toBe(1);
   });
 });
+
+describe('riwayat (DB v4)', () => {
+  it('dari v3 ke v4: data lama tetap, store activity bertambah', async () => {
+    const old = await openDB(store.DB_NAME, 3, {
+      upgrade(d) {
+        for (const n of ['lessons', 'media', 'progress', 'vocab', 'mastery']) d.createObjectStore(n);
+      },
+    });
+    await old.put('lessons', lesson('L1'), 'L1');
+    await old.put('mastery', 'hafal', '茶');
+    old.close();
+    expect((await store.listLessons()).map((l) => l.id)).toEqual(['L1']);
+    expect(await store.listMastery()).toEqual({ 茶: 'hafal' });
+    expect(await store.listActivity()).toEqual({});
+  });
+
+  it('addActivity menjumlah; ikut cadangan dan pulihkan', async () => {
+    await store.addActivity('2026-12-15', { sec: 30, lines: 1 });
+    await store.addActivity('2026-12-15', { sec: 30, dict: 1, good: 1 });
+    expect((await store.listActivity())['2026-12-15']).toEqual({ sec: 60, lines: 1, dict: 1, good: 1, cards: 0 });
+    const b = await store.exportBackup();
+    await wipe();
+    const plan = await store.importBackup({ ...b, activity: { ...b.activity, rusak: { sec: 1 } as never } }, 'merge');
+    expect(plan.activity).toMatchObject({ added: 1, skipped: 1 });
+    expect(Object.keys(await store.listActivity())).toEqual(['2026-12-15']);
+  });
+});

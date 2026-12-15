@@ -3,6 +3,7 @@ import type { Lesson, Progress } from './types';
 import type { VocabItem } from './vocab';
 import type { Marks } from './mastery';
 import { today } from './text';
+import { addTo, validDay, type Day } from './activity';
 import { isBackup, planRestore, validLesson, validProgress, validVocab, type Backup, type Current, type RestoreMode, type RestorePlan } from './backup';
 
 export { isBackup, type Backup };
@@ -13,18 +14,19 @@ interface TehSoreDB extends DBSchema {
   progress: { key: string; value: Progress };
   vocab: { key: string; value: VocabItem };
   mastery: { key: string; value: 'belajar' | 'hafal' };
+  activity: { key: string; value: Day };
 }
 
 export const DB_NAME = 'tehsore-player';
-export const DB_VERSION = 3;
-export const STORES = ['lessons', 'media', 'progress', 'vocab', 'mastery'] as const;
+export const DB_VERSION = 4;
+export const STORES = ['lessons', 'media', 'progress', 'vocab', 'mastery', 'activity'] as const;
 
 let dbp: Promise<IDBPDatabase<TehSoreDB>> | null = null;
 
 /**
  * Buka database. Migrasi bersifat idempoten: tiap versi hanya menambah store
  * yang belum ada, tidak pernah menghapus atau mengubah data lama.
- *   v1: lessons, media, progress · v2: + vocab · v3: + mastery
+ *   v1: lessons, media, progress · v2: + vocab · v3: + mastery · v4: + activity
  */
 function db() {
   dbp ??= openDB<TehSoreDB>(DB_NAME, DB_VERSION, {
@@ -98,7 +100,25 @@ export async function allProgress(): Promise<Record<string, Progress>> {
   return Object.fromEntries(keys.map((k, i) => [k, vals[i]]));
 }
 
-/** Semua pelajaran + progres + bank kata + status kata (tanpa file media). */
+/** Riwayat belajar per hari. */
+export async function listActivity(): Promise<Record<string, Day>> {
+  const d = await db();
+  const keys = await d.getAllKeys('activity');
+  const vals = await d.getAll('activity');
+  return Object.fromEntries(keys.map((k, i) => [k, vals[i]]));
+}
+
+/** Tambahkan ke hari `date` (baca-ubah-tulis dalam satu transaksi). */
+export async function addActivity(date: string, patch: Partial<Day>) {
+  const d = await db();
+  const tx = d.transaction('activity', 'readwrite');
+  const next = addTo(await tx.store.get(date), patch);
+  await tx.store.put(next, date);
+  await tx.done;
+  return next;
+}
+
+/** Semua pelajaran + progres + bank kata + status kata + riwayat (tanpa file media). */
 export async function exportBackup(settings?: Record<string, unknown>): Promise<Backup> {
   const d = await db();
   const lessons = await d.getAll('lessons');
@@ -110,18 +130,20 @@ export async function exportBackup(settings?: Record<string, unknown>): Promise<
   }
   const vocab = await d.getAll('vocab');
   const mastery = await listMastery();
-  return { kind: 'tehsore-backup', version: 2, date: today(), lessons, progress, vocab, mastery, settings };
+  const activity = await listActivity();
+  return { kind: 'tehsore-backup', version: 2, date: today(), lessons, progress, vocab, mastery, activity, settings };
 }
 
 async function current(): Promise<Current> {
   const d = await db();
-  const [lessons, vocab, progress, mastery] = await Promise.all([
+  const [lessons, vocab, progress, mastery, activity] = await Promise.all([
     d.getAllKeys('lessons'),
     d.getAllKeys('vocab'),
     d.getAllKeys('progress'),
     d.getAllKeys('mastery'),
+    d.getAllKeys('activity'),
   ]);
-  return { lessons, vocab, progress, mastery };
+  return { lessons, vocab, progress, mastery, activity };
 }
 
 /** Pratinjau pemulihan: tidak mengubah data. */
@@ -137,12 +159,14 @@ export async function previewBackup(b: Backup, mode: RestoreMode): Promise<Resto
 export async function importBackup(b: Backup, mode: RestoreMode = 'merge'): Promise<RestorePlan> {
   const plan = await previewBackup(b, mode);
   const d = await db();
-  const tx = d.transaction(['lessons', 'progress', 'vocab', 'mastery'], 'readwrite');
-  if (mode === 'replace') await Promise.all(['lessons', 'progress', 'vocab', 'mastery'].map((n) => tx.objectStore(n as 'lessons').clear()));
+  const names = ['lessons', 'progress', 'vocab', 'mastery', 'activity'] as const;
+  const tx = d.transaction([...names], 'readwrite');
+  if (mode === 'replace') await Promise.all(names.map((n) => tx.objectStore(n).clear()));
   for (const l of b.lessons ?? []) if (validLesson(l)) await tx.objectStore('lessons').put(l, l.id);
   for (const [k, v] of Object.entries(b.progress ?? {})) if (validProgress(v)) await tx.objectStore('progress').put(v, k);
   for (const v of b.vocab ?? []) if (validVocab(v)) await tx.objectStore('vocab').put(v, v.hz);
   for (const [k, v] of Object.entries(b.mastery ?? {})) if (v === 'belajar' || v === 'hafal') await tx.objectStore('mastery').put(v, k);
+  for (const [k, v] of Object.entries(b.activity ?? {})) if (validDay(v) && /^\d{4}-\d{2}-\d{2}$/.test(k)) await tx.objectStore('activity').put(v, k);
   await tx.done;
   return plan;
 }

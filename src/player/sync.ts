@@ -64,3 +64,23 @@ export function isControlled(s: PlaySettings): boolean {
   const e = effective(s);
   return e.stop || e.loop || e.shadow || e.rep > 1 || e.gap > 0;
 }
+
+/** Loop A–B bebas (media saja). `b` null = baru A yang ditandai. */
+export interface AB {
+  a: number;
+  b: number | null;
+}
+
+/** Tombol A–B: mati → tandai A → tandai B (harus > A + 0,5 dtk, kalau tidak A diganti) → mati. */
+export function abStep(ab: AB | null, t: number): AB | null {
+  if (!ab) return { a: t, b: null };
+  if (ab.b == null) return t > ab.a + 0.5 ? { a: ab.a, b: t } : { a: t, b: null };
+  return null;
+}
+
+/** Waktu tujuan lompat bila posisi keluar dari rentang A–B; null bila tidak perlu. */
+export function abJump(ab: AB | null, t: number): number | null {
+  if (!ab || ab.b == null) return null;
+  if (t >= ab.b - 0.05 || t < ab.a - 1) return ab.a;
+  return null;
+}

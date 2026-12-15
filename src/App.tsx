@@ -18,6 +18,7 @@ const ImportDialog = lazy(() => import('@/components/ImportDialog').then((m) => 
 const VocabDialog = lazy(() => import('@/components/VocabDialog').then((m) => ({ default: m.VocabDialog })));
 const ListenView = lazy(() => import('@/components/modes/ListenView').then((m) => ({ default: m.ListenView })));
 const WriteView = lazy(() => import('@/components/modes/WriteView').then((m) => ({ default: m.WriteView })));
+const LineEditor = lazy(() => import('@/components/LineEditor').then((m) => ({ default: m.LineEditor })));
 const TimingEditor = lazy(() => import('@/components/TimingEditor').then((m) => ({ default: m.TimingEditor })));
 
 export function App() {
@@ -72,6 +73,7 @@ export function App() {
         {(panel === 'import' || seen.import) && <ImportDialog />}
         {(panel === 'vocab' || seen.vocab) && <VocabDialog />}
         {panel === 'timing' && <TimingEditor />}
+        {panel === 'edit' && <LineEditor />}
       </Suspense>
     </div>
   );

@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { BookOpen, Download, Play, Search, Trash2, Volume2 } from 'lucide-react';
 import { MASTERY, masteryOf } from '@/lib/mastery';
-import { dueCount, filterVocab, type VocabFilter, INTERVALS, nextDue, studyDeck, toCsv, type VocabItem } from '@/lib/vocab';
+import { checkWordAnswer, dueCount, filterVocab, type VocabFilter, INTERVALS, nextDue, studyDeck, toCsv, type VocabItem } from '@/lib/vocab';
 import { formatClock, today } from '@/lib/text';
 import { engine } from '@/player/engine';
 import { useApp } from '@/store/app';
+import { useSettings, type CardMode } from '@/store/settings';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Progress } from '@/components/ui/progress';
@@ -22,7 +23,6 @@ export function VocabDialog() {
 
   useEffect(() => {
     if (open) setTab(due || !vocab.length ? 'review' : 'all');
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
 
   return (
@@ -66,6 +66,8 @@ function Review() {
   const [i, setI] = useState(0);
   const [flip, setFlip] = useState(false);
   const [tally, setTally] = useState({ ok: 0, again: 0 });
+  const mode = useSettings((s) => s.cardMode);
+  const listen = mode === 'audio' || mode === 'dikte';
 
   // Kartu diambil sekali per sesi agar urutan tidak berubah saat dinilai.
   useEffect(() => {
@@ -75,6 +77,11 @@ function Review() {
 
   const cards = (deck ?? []).map((hz) => vocab.find((v) => v.hz === hz)).filter((v): v is VocabItem => !!v);
   const c = cards[i];
+
+  // Mode Dengar/Dikte: kata dibacakan saat kartu muncul.
+  useEffect(() => {
+    if (c && listen) engine.speak(c.hz, 0.7);
+  }, [c?.hz, listen]);
 
   const grade = async (ok: boolean) => {
     if (!c) return;
@@ -87,7 +94,7 @@ function Review() {
   useEffect(() => {
     if (!c) return;
     const onKey = (e: KeyboardEvent) => {
-      if ((e.target as HTMLElement).closest('input, textarea')) return;
+      if ((e.target as HTMLElement).closest('input, textarea') || mode === 'dikte') return;
       if (e.key === ' ' || e.key === 'Enter') {
         e.preventDefault();
         e.stopPropagation();
@@ -155,10 +162,30 @@ function Review() {
         </span>
       </div>
       <Progress value={(i / cards.length) * 100} className="mt-2 h-1" aria-label="Progres ulasan" />
+      <Segmented
+        label="Jenis kartu"
+        size="sm"
+        value={mode}
+        onChange={(v: CardMode) => {
+          useSettings.getState().update({ cardMode: v });
+          setFlip(false);
+        }}
+        options={[
+          { value: 'hz' as CardMode, label: 'Hanzi → arti' },
+          { value: 'tr' as CardMode, label: 'Arti → hanzi' },
+          { value: 'audio' as CardMode, label: 'Dengar' },
+          { value: 'dikte' as CardMode, label: 'Dikte' },
+        ]}
+        className="mt-4 flex w-full overflow-x-auto [&>*]:flex-1"
+      />
 
-      <FlipCard key={c.hz} item={c} parts={parts} flip={flip} onFlip={() => setFlip((f) => !f)} onGrade={(ok) => void grade(ok)} />
+      {mode === 'dikte' ? (
+        <DictateCard key={c.hz} item={c} parts={parts} onGrade={(ok) => void grade(ok)} />
+      ) : (
+        <FlipCard key={c.hz} item={c} parts={parts} mode={mode} flip={flip} onFlip={() => setFlip((f) => !f)} onGrade={(ok) => void grade(ok)} />
+      )}
 
-      <div className="mt-4 flex items-center justify-between gap-2">
+      {mode !== 'dikte' && <div className="mt-4 flex items-center justify-between gap-2">
         <Button variant="ghost" onClick={() => engine.speak(c.hz, 0.7)} aria-label={`Lafalkan ${c.hz}`}>
           <Volume2 /> Suara
         </Button>
@@ -176,7 +203,7 @@ function Review() {
             Tampilkan jawaban
           </Button>
         )}
-      </div>
+      </div>}
     </div>
   );
 }
@@ -340,12 +367,14 @@ function Empty({ title, text, action }: { title: string; text: string; action: R
 function FlipCard({
   item: c,
   parts,
+  mode,
   flip,
   onFlip,
   onGrade,
 }: {
   item: VocabItem;
   parts: string[];
+  mode: CardMode;
   flip: boolean;
   onFlip: () => void;
   onGrade: (ok: boolean) => void;
@@ -387,12 +416,31 @@ function FlipCard({
           onFlip();
         }}
         className="block w-full rounded-xl text-center outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vermilion"
-        aria-label={flip ? `${c.hz}: ${c.py}, ${c.tr}. Klik untuk menyembunyikan jawaban` : `${c.hz}. Klik untuk menampilkan jawaban`}
+        aria-label={flip ? `${c.hz}: ${c.py}, ${c.tr}. Klik untuk menyembunyikan jawaban` : `${mode === 'hz' ? c.hz : mode === 'tr' ? c.tr : 'Kartu suara'}. Klik untuk menampilkan jawaban`}
       >
         <div className="flip-inner" data-flipped={flip}>
           <div className="flip-face flip-front flex min-h-[260px] flex-col items-center justify-center gap-3 rounded-xl border border-hairline bg-surface px-6 py-8">
-            <span className="font-zh text-[52px] leading-none font-semibold">{c.hz}</span>
-            <Context parts={parts} hz={c.hz} />
+            {mode === 'hz' && (
+              <>
+                <span className="font-zh text-[52px] leading-none font-semibold">{c.hz}</span>
+                <Context parts={parts} hz={c.hz} />
+              </>
+            )}
+            {mode === 'tr' && (
+              <>
+                <span className="text-[24px] leading-snug font-semibold text-balance">{c.tr || '—'}</span>
+                {c.ztr && <span className="text-[14px] text-pretty text-ink-2">Dalam kalimat: {c.ztr}</span>}
+                <span className="text-xs text-ink-2">Ingat hanzi dan pinyinnya.</span>
+              </>
+            )}
+            {mode === 'audio' && (
+              <>
+                <span className="flex size-20 items-center justify-center rounded-full bg-subtle" aria-hidden>
+                  <Volume2 className="size-8" />
+                </span>
+                <span className="text-xs text-ink-2">Dengarkan, lalu ingat artinya. Putar lagi dengan tombol Suara.</span>
+              </>
+            )}
             <span className="mt-2 text-xs text-ink-2">
               Klik kartu atau tekan <span className="kbd">Spasi</span> untuk membalik
             </span>
@@ -428,5 +476,68 @@ function Context({ parts, hz }: { parts: string[]; hz: string }) {
         </span>
       ))}
     </span>
+  );
+}
+
+/** Dikte kata: kata dibacakan, ketik pinyin atau hanzi; hasil menentukan Ingat/Ulangi (Enter untuk lanjut). */
+function DictateCard({ item: c, parts, onGrade }: { item: VocabItem; parts: string[]; onGrade: (ok: boolean) => void }) {
+  const strict = useSettings((s) => s.toneStrict);
+  const [v, setV] = useState('');
+  const [res, setRes] = useState<ReturnType<typeof checkWordAnswer> | null>(null);
+  const input = useRef<HTMLInputElement>(null);
+  useEffect(() => input.current?.focus(), []);
+  const submit = () => {
+    if (res) return onGrade(res.ok);
+    if (!v.trim()) return;
+    setRes(checkWordAnswer(c, v, strict));
+  };
+  return (
+    <div className="mt-5 rounded-xl border border-hairline bg-surface p-5">
+      <div className="flex items-center gap-3">
+        <Button variant="outline" size="icon" onClick={() => engine.speak(c.hz, 0.7)} aria-label="Putar kata lagi">
+          <Volume2 />
+        </Button>
+        <input
+          ref={input}
+          value={v}
+          onChange={(e) => setV(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' && !e.nativeEvent.isComposing) {
+              e.preventDefault();
+              e.stopPropagation();
+              submit();
+            }
+          }}
+          readOnly={!!res}
+          autoComplete="off"
+          autoCapitalize="off"
+          spellCheck={false}
+          aria-label="Jawaban dikte kata"
+          placeholder={strict ? 'Pinyin bernada (mā / ma1) atau hanzi' : 'Pinyin atau hanzi'}
+          className="h-12 min-w-0 flex-1 rounded-lg border border-hairline bg-ground px-4 text-[18px] outline-none focus:border-ink"
+        />
+      </div>
+      {res && (
+        <div className="mt-4 flex flex-col items-center gap-1 text-center" aria-live="polite">
+          <span className={cn('text-[13px] font-semibold', res.ok ? 'text-ok' : 'text-bad')}>
+            {res.ok ? (res.toneOff ? 'Benar, tapi nadanya belum tepat' : 'Benar') : 'Belum tepat'}
+          </span>
+          <span className="font-zh text-[40px] leading-none font-semibold">{c.hz}</span>
+          <span className="text-[17px] font-semibold text-accent-ink">{c.py}</span>
+          <span className="text-[15px] text-pretty">{c.tr || '—'}</span>
+          <Context parts={parts} hz={c.hz} />
+        </div>
+      )}
+      <div className="mt-4 flex justify-end gap-2">
+        {res && !res.ok && (
+          <Button variant="ghost" onClick={() => onGrade(true)} title="Jawabanmu sebenarnya benar (mis. sinonim)">
+            Anggap benar
+          </Button>
+        )}
+        <Button onClick={submit}>
+          {res ? (res.ok ? 'Lanjut (Ingat)' : 'Lanjut (Ulangi)') : 'Cek'} <span className="kbd border-white/30 bg-transparent text-white/80">Enter</span>
+        </Button>
+      </div>
+    </div>
   );
 }

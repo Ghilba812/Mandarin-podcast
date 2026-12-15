@@ -58,3 +58,19 @@ describe('shadowing', () => {
     expect(lineDur({ s: null, e: null, zh: '你好。' })).toBeCloseTo(0.6);
   });
 });
+
+describe('loop A–B', () => {
+  it('urutan tombol dan lompatan', async () => {
+    const { abStep, abJump } = await import('./sync');
+    let ab = abStep(null, 10);
+    expect(ab).toEqual({ a: 10, b: null });
+    expect(abJump(ab, 50)).toBeNull();
+    expect(abStep(ab, 10.2)).toEqual({ a: 10.2, b: null }); // terlalu dekat → A diganti
+    ab = abStep(ab, 14);
+    expect(ab).toEqual({ a: 10, b: 14 });
+    expect(abJump(ab, 12)).toBeNull();
+    expect(abJump(ab, 14)).toBe(10);
+    expect(abJump(ab, 3)).toBe(10);
+    expect(abStep(ab, 20)).toBeNull();
+  });
+});

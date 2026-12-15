@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import type { Lesson, Progress, SourceType, Word } from '@/lib/types';
+import type { Lesson, Line, Progress, SourceType, Word } from '@/lib/types';
 import { makeVocab, review, type VocabItem } from '@/lib/vocab';
 import { today, youtubeId } from '@/lib/text';
 import { applyTimes, type AlignResult } from '@/lib/subtitle';
@@ -16,6 +16,8 @@ import {
 import * as store from '@/lib/db';
 import { summarize, type Backup, type RestoreMode } from '@/lib/backup';
 import type { Span } from '@/lib/timing';
+import { replaceLine } from '@/lib/lesson/edit';
+import { track, useActivity } from './activity';
 import type { ImportPreview } from '@/lib/lesson/preview';
 import { getSettings, restoreSettings } from './settings';
 
@@ -26,7 +28,7 @@ export interface WordPick {
   line: number;
 }
 
-export type Panel = 'library' | 'import' | 'vocab' | 'timing' | null;
+export type Panel = 'library' | 'import' | 'vocab' | 'timing' | 'edit' | null;
 export type ImportTab = 'json' | 'youtube' | 'file' | 'sync';
 
 export interface Toast {
@@ -105,6 +107,12 @@ interface AppState {
   applySync: (times: AlignResult['times']) => Promise<string>;
   /** Simpan hasil editor timestamp (s/e per kalimat, apa adanya). */
   saveTimes: (spans: Span[]) => Promise<string>;
+  /** Kalimat yang sedang disunting (panel 'edit'). */
+  editIndex: number;
+  openEdit: (i: number) => void;
+  /** Simpan suntingan satu kalimat; toast berisi Urungkan. */
+  editLine: (i: number, line: Line) => Promise<string | null>;
+  setReviewed: (id: string, v: boolean) => Promise<void>;
   setDrawer: (v: boolean) => void;
   openPanel: (p: Panel, tab?: ImportTab) => void;
   notify: (text: string, action?: Toast['action']) => void;
@@ -126,6 +134,7 @@ export const useApp = create<AppState>()((set, get) => ({
   feedback: null,
   hint: 0,
   retry: false,
+  editIndex: 0,
   picked: null,
   src: 'tts',
   ytUrl: '',
@@ -199,6 +208,7 @@ export const useApp = create<AppState>()((set, get) => ({
     if (!lesson) return;
     const p = { ...progress, sc: { ...progress.sc, [i]: score } };
     set({ progress: p, session: [...get().session, score] });
+    track({ dict: 1, good: score >= 80 ? 1 : 0 });
     saveProgressSoon(lesson.id, p);
   },
 
@@ -260,6 +270,7 @@ export const useApp = create<AppState>()((set, get) => ({
     await get().loadLibrary();
     await get().loadVocab();
     await get().loadMarks();
+    await useActivity.getState().load();
     const cur = get().lesson?.id;
     const still = get().lessons.find((l) => l.id === cur) ? cur : get().lessons[0]?.id;
     if (still) await get().openLesson(still);
@@ -333,6 +344,7 @@ export const useApp = create<AppState>()((set, get) => ({
     const item = get().vocab.find((v) => v.hz === hz);
     if (!item) return;
     const next = review(item, ok, today());
+    track({ cards: 1 });
     set({ vocab: get().vocab.map((v) => (v.hz === hz ? next : v)) });
     await store.putVocab(next).catch(() => {});
   },
@@ -359,6 +371,39 @@ export const useApp = create<AppState>()((set, get) => ({
   toggleTr(from) {
     const o = get().openTr;
     set({ openTr: o.includes(from) ? o.filter((x) => x !== from) : [...o, from] });
+  },
+
+  openEdit(i) {
+    set({ editIndex: i, panel: 'edit' });
+  },
+
+  async editLine(i, line) {
+    const { lesson, lessons } = get();
+    if (!lesson) return 'Belum ada pelajaran yang dibuka.';
+    if (lesson.builtin) return 'Pelajaran bawaan tidak bisa diubah. Unduh JSON-nya lalu impor sebagai pelajaran sendiri.';
+    const before = lesson.lines[i];
+    if (!before) return 'Kalimat tidak ditemukan.';
+    const next = finishLines(replaceLine(lesson, i, line));
+    const stored = toStored(next);
+    await store.putLesson(stored);
+    set({ lesson: next, lessons: lessons.map((l) => (l.id === next.id ? stored : l)) });
+    const id = lesson.id;
+    get().notify(`Kalimat #${i + 1} disimpan.`, {
+      label: 'Urungkan',
+      run: () => {
+        if (get().lesson?.id === id) void get().editLine(i, before);
+      },
+    });
+    return null;
+  },
+
+  async setReviewed(id, v) {
+    const l = get().lessons.find((x) => x.id === id);
+    if (!l || l.builtin) return;
+    const stored = { ...l, reviewed: v };
+    await store.putLesson(stored);
+    const cur = get().lesson;
+    set({ lessons: get().lessons.map((x) => (x.id === id ? stored : x)), lesson: cur?.id === id ? { ...cur, reviewed: v } : cur });
   },
 
   async saveTimes(spans) {

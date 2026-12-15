@@ -1,6 +1,7 @@
 import type { Lesson, Progress } from './types';
 import type { VocabItem } from './vocab';
 import type { Marks } from './mastery';
+import { validDay, type Day } from './activity';
 
 /**
  * Format cadangan v2. v1 (tanpa `version`) tetap bisa dipulihkan.
@@ -14,6 +15,8 @@ export interface Backup {
   progress: Record<string, Progress>;
   vocab?: VocabItem[];
   mastery?: Marks;
+  /** Riwayat belajar per tanggal (sejak DB v4). */
+  activity?: Record<string, Day>;
   /** Pengaturan aplikasi (localStorage). Dipulihkan hanya bila dipilih. */
   settings?: Record<string, unknown>;
 }
@@ -49,6 +52,7 @@ export interface RestorePlan {
   vocab: Count;
   progress: Count;
   mastery: Count;
+  activity: Count;
   hasSettings: boolean;
 }
 
@@ -57,6 +61,7 @@ export interface Current {
   vocab: string[];
   progress: string[];
   mastery: string[];
+  activity?: string[];
 }
 
 function count(incoming: [string, boolean][], existing: string[], mode: RestoreMode): Count {
@@ -88,6 +93,7 @@ export function planRestore(b: Backup, cur: Current, mode: RestoreMode): Restore
     vocab: count((b.vocab ?? []).map((v) => [validVocab(v) ? v.hz : '', validVocab(v)]), cur.vocab, mode),
     progress: count(Object.entries(b.progress ?? {}).map(([k, p]) => [k, validProgress(p)]), cur.progress, mode),
     mastery: count(Object.entries(b.mastery ?? {}).map(([k, m]) => [k, validMark(m)]), cur.mastery, mode),
+    activity: count(Object.entries(b.activity ?? {}).map(([k, d]) => [k, validDay(d) && /^\d{4}-\d{2}-\d{2}$/.test(k)]), cur.activity ?? [], mode),
     hasSettings: isObj(b.settings),
   };
 }
@@ -98,7 +104,7 @@ export function summarize(p: RestorePlan): string {
     `${label}: ${c.added} baru, ${c.updated} diperbarui${c.skipped ? `, ${c.skipped} dilewati (rusak)` : ''}${
       p.mode === 'replace' && c.removed ? `, ${c.removed} dihapus` : ''
     }`;
-  return [part('Pelajaran', p.lessons), part('Kosakata', p.vocab), part('Progres', p.progress), part('Status kata', p.mastery)].join('\n');
+  return [part('Pelajaran', p.lessons), part('Kosakata', p.vocab), part('Progres', p.progress), part('Status kata', p.mastery), part('Riwayat (hari)', p.activity)].join('\n');
 }
 
 /** Berapa hari sejak cadangan terakhir; null = belum pernah. */

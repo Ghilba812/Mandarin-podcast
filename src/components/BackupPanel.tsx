@@ -103,7 +103,7 @@ export function BackupPanel({ open }: { open: boolean }) {
         </Button>
       </div>
       <p className="mt-2 text-xs text-pretty text-ink-2">
-        Cadangan berisi pelajaran, timestamp, progres, bank kata, status kata, dan pengaturan. File audio/video tidak ikut.
+        Cadangan berisi pelajaran, timestamp, progres, bank kata, status kata, riwayat belajar, dan pengaturan. File audio/video tidak ikut.
         {age != null && !remind && <> Terakhir: <span className="num">{lastBackup}</span>.</>}
       </p>
 
@@ -155,7 +155,7 @@ function RestoreDialog({ backup, onClose }: { backup: Backup; onClose: () => voi
     }
   };
 
-  const removes = plan ? plan.lessons.removed + plan.vocab.removed + plan.progress.removed + plan.mastery.removed : 0;
+  const removes = plan ? plan.lessons.removed + plan.vocab.removed + plan.progress.removed + plan.mastery.removed + plan.activity.removed : 0;
 
   return (
     <Dialog open onOpenChange={(v) => !v && onClose()}>
@@ -180,7 +180,7 @@ function RestoreDialog({ backup, onClose }: { backup: Backup; onClose: () => voi
         <p className="text-xs text-pretty text-ink-2">
           {mode === 'merge'
             ? 'Data di cadangan menimpa data yang sama; data lain di browser ini tetap ada.'
-            : 'Pelajaran, progres, kosakata, dan status kata di browser ini diganti isi cadangan. File media tetap ada.'}
+            : 'Pelajaran, progres, kosakata, status kata, dan riwayat di browser ini diganti isi cadangan. File media tetap ada.'}
         </p>
 
         {plan && (
@@ -199,6 +199,7 @@ function RestoreDialog({ backup, onClose }: { backup: Backup; onClose: () => voi
               <Row label="Kosakata" c={plan.vocab} replace={mode === 'replace'} />
               <Row label="Progres" c={plan.progress} replace={mode === 'replace'} />
               <Row label="Status kata" c={plan.mastery} replace={mode === 'replace'} />
+              <Row label="Riwayat (hari)" c={plan.activity} replace={mode === 'replace'} />
             </tbody>
           </table>
         )}
