@@ -5,6 +5,7 @@ import { allProgress } from '@/lib/db';
 import { BackupPanel, downloadJson } from './BackupPanel';
 import { TodayPanel } from './TodayPanel';
 import { HistoryPanel } from './HistoryPanel';
+import { DictPanel } from './DictPanel';
 import { completion, masteredCount, pct } from '@/lib/stats';
 import { toStored } from '@/lib/lesson/parse';
 import { useApp } from '@/store/app';
@@ -117,6 +118,7 @@ export function LibrarySheet() {
 
             <h3 className="mt-6 mb-2 text-xs font-semibold text-ink-2">Bawaan</h3>
             <ul className="flex flex-col gap-2">{builtin.map(row)}</ul>
+            <DictPanel />
           </div>
 
           <BackupPanel open={open} />

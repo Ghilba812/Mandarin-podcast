@@ -7,6 +7,7 @@ import { engine } from '@/player/engine';
 import { useApp } from '@/store/app';
 import { Button } from '@/components/ui/button';
 import { Segmented } from './Segmented';
+import { DictBox } from './DictBox';
 
 /** Inspektur Kata: kata yang diklik — arti, kalimat asal, lafal, status, simpan. */
 export function Inspector() {
@@ -58,6 +59,7 @@ export function Inspector() {
         </Button>
       </div>
       <p className="mt-3 text-[15px] leading-snug text-pretty">{tr || 'Arti belum ada di pelajaran ini.'}</p>
+      <DictBox hz={hz} />
 
       <div className="mt-5">
         <div className="mb-2 flex items-center justify-between text-xs font-semibold text-ink-2">

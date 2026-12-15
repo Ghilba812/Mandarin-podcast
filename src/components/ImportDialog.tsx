@@ -270,6 +270,8 @@ function FileTab({ title, onDone }: { title?: string; onDone: () => void }) {
       <p className="text-[13px] text-pretty text-ink-2">
         File audio/video untuk <b className="font-semibold text-ink">{title ?? 'pelajaran ini'}</b> disimpan di browser, cukup sekali.
       </p>
+      {/* Area seret-lepas; input file di dalamnya tetap bisa dipakai dengan keyboard. */}
+      {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions */}
       <label
         onDragOver={(e) => {
           e.preventDefault();

@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useRef } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { useApp } from '@/store/app';
 import { useSettings } from '@/store/settings';
 import { useShortcuts } from '@/hooks/useShortcuts';
@@ -26,7 +26,7 @@ export function App() {
   const mode = useSettings((s) => s.mode);
   const panel = useApp((s) => s.panel);
   /** Panel yang pernah dibuka tetap terpasang agar animasi tutupnya jalan. */
-  const seen = useRef<Record<string, boolean>>({}).current;
+  const [seen, setSeen] = useState<Record<string, boolean>>({});
 
   useEffect(() => {
     void (async () => {
@@ -40,7 +40,8 @@ export function App() {
   useShortcuts();
   useTheme();
   useKeyboard();
-  if (panel) seen[panel] = true;
+  // Penyesuaian state saat render (pola resmi React), bukan efek.
+  if (panel && !seen[panel]) setSeen({ ...seen, [panel]: true });
 
   return (
     <div className="min-h-dvh bg-ground text-ink">

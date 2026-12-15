@@ -21,8 +21,10 @@ export function VocabDialog() {
   const due = dueCount(vocab, t);
   const [tab, setTab] = useState('review');
 
+  // Tab awal dipilih hanya saat dialog dibuka, bukan setiap kali jumlah kata berubah.
   useEffect(() => {
     if (open) setTab(due || !vocab.length ? 'review' : 'all');
+    // oxlint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
 
   return (
@@ -79,9 +81,10 @@ function Review() {
   const c = cards[i];
 
   // Mode Dengar/Dikte: kata dibacakan saat kartu muncul.
+  const hz = c?.hz;
   useEffect(() => {
-    if (c && listen) engine.speak(c.hz, 0.7);
-  }, [c?.hz, listen]);
+    if (hz && listen) engine.speak(hz, 0.7);
+  }, [hz, listen]);
 
   const grade = async (ok: boolean) => {
     if (!c) return;

@@ -81,3 +81,23 @@ Render: tick engine 100 ms hanya menulis store saat kalimat atau status putar be
 - Panduan deploy tertulis belum dibuat (`npm run deploy` sudah ada).
 
 Nilai jujur (1–10, pendapat sendiri, belum diuji pengguna): data aman 8 · pemutaran 7 · ketepatan Mandarin 7 · UX 7 · kesederhanaan kode 7. Bukan "siap produksi": perlu uji di perangkat fisik dulu.
+
+## H. Tambahan Desember 2026
+
+| Fitur | Inti | Uji |
+| --- | --- | --- |
+| Edit kalimat | ikon pensil di kartu Baca → dialog hanzi/pinyin/terjemahan/catatan + pecahan kata; simpan per kalimat dengan toast Urungkan; "Tandai sudah diperiksa" di kepala pelajaran, "Belum diperiksa" di Pustaka | `lesson/edit.test.ts` (6), E2E |
+| Kartu kosakata | Hanzi → arti, Arti → hanzi, Dengar, Dikte kata (pinyin/hanzi, Wajib Nada berlaku) | `vocab.test.ts` (dikte kata), cek di pane browser |
+| Loop A–B | tombol A–B di dock untuk YouTube/file | `sync.test.ts` (loop A–B) |
+| Riwayat belajar | kalender 15 minggu, runtunan, menit/dikte ≥ 80%/kartu 7 hari; store `activity` (DB v4), ikut cadangan | `activity.test.ts` (6), `db.test.ts` (migrasi v3→v4, cadangan) |
+| Kamus CC-CEDICT | impor file sendiri (.u8/.txt/.gz) ke DB terpisah; arti Inggris di Inspektur Kata | `cedict.test.ts` (4), `dict.test.ts` (2) |
+| Lint | oxlint: 0 error; 6 peringatan `set-state-in-effect` (pola reset saat dialog dibuka, disengaja) | `npm run lint` |
+| E2E | Playwright 1.65: impor → Baca → edit kalimat → Tulis (100%) → ekspor cadangan, di desktop 1440 px dan Pixel 7 | `npm run e2e`: 2/2 lulus |
+
+Hasil akhir: typecheck lulus · 195 unit test di 21 file lulus · build tanpa peringatan · E2E 2/2.
+
+Keputusan yang perlu diketahui:
+- **ESLint diganti oxlint.** typescript-eslint 8 hanya mendukung TypeScript < 6.1, sedangkan proyek memakai TS 7. Aturannya setara (react-hooks, jsx-a11y, correctness).
+- **Kamus tidak ikut cadangan.** Ukurannya puluhan MB dan bisa dipasang ulang dari file. Kamu unduh sendiri dari MDBG (CC BY-SA 4.0); aplikasi tidak mengakses internet.
+- **Riwayat hanya mencatat angka agregat per hari.** Tidak ada poin, lencana, atau notifikasi. Detik dihitung hanya saat tab terlihat dan sedang memutar.
+- **DB naik ke v4.** Upgrade hanya menambah store `activity`; data lama tidak disentuh (diuji).

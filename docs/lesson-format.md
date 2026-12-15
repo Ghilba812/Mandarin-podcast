@@ -20,6 +20,8 @@ Satu file = satu pelajaran. Validasi ada di `src/lib/lesson/parse.ts`.
 | `lines[].note` | tidak | Catatan tata bahasa/ungkapan |
 | `lines[].group` | tidak | Nomor paragraf (0, 1, 2, …). Kalimat berurutan dengan nomor sama digabung jadi satu kartu di tampilan **Per paragraf** |
 
+| `reviewed` | tidak | **Diisi aplikasi**, bukan oleh Gemini: `true` setelah kamu menandai isi pelajaran sudah diperiksa. Tidak perlu ada di JSON impor |
+
 \* Boleh `null` untuk TTS atau transkrip tanpa timestamp (teks tidak ikut bergerak).
 
 ## Aturan validasi

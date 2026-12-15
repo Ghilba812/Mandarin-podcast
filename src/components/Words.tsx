@@ -32,13 +32,16 @@ export function Words({
           );
         const m = masteryOf(marks, w[0]);
         const py = pinyinVisible(pinyin, m);
+        // Kata dipilih dengan mouse/sentuh; keyboard memakai pintasan dan panel kata, jadi tabIndex -1 disengaja.
         return (
+          // oxlint-disable-next-line jsx-a11y/click-events-have-key-events
           <ruby
             key={k}
             data-l={at}
             data-k={k}
             data-m={m}
             className={picked === k ? 'w on' : 'w'}
+            // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-to-interactive-role
             role="button"
             tabIndex={-1}
             onClick={(e) => {

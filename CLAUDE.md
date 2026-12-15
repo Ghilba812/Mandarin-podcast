@@ -8,11 +8,15 @@ Aplikasi web pribadi untuk belajar Mandarin dari video/podcast: video YouTube, f
 npm run dev        # server dev di http://localhost:5173
 npm test           # unit test (vitest)
 npm run typecheck  # tsc --noEmit
+npm run lint       # oxlint (.oxlintrc.json; typescript-eslint belum mendukung TS 7)
+npm run e2e        # Playwright: alur impor → Baca → edit kalimat → Tulis → cadangan (desktop + HP)
 npm run build      # typecheck + build ke dist/
 npm run deploy     # build + unggah ke Cloudflare Pages (perlu `npx wrangler login` sekali)
 ```
 
-Selalu jalankan `npm run typecheck && npm test` sebelum menganggap perubahan selesai.
+Selalu jalankan `npm run typecheck && npm test` sebelum menganggap perubahan selesai; `npm run lint` harus 0 error. Untuk perubahan UI alur utama, jalankan juga `npm run e2e`.
+
+Playwright dipatok ke 1.65 agar memakai Chromium yang sudah ada di cache; kalau dinaikkan, jalankan `npx playwright install chromium`.
 
 ## Stack
 
@@ -30,6 +34,10 @@ src/
     lesson/preview.ts  pratinjau impor (masalah, aksara, gabung)
     lesson/blocks.ts   buildBlocks: kartu per kalimat / per paragraf (field `group`)
     lesson/builtin.ts  5 episode bawaan (TTS), format ringkas
+    lesson/edit.ts     edit kalimat: draf, cek pecahan kata, gabung/pecah kata
+    activity.ts        riwayat belajar per hari: runtunan, total, kisi kalender
+    cedict.ts          parser CC-CEDICT (pinyin angka → bertanda)
+    dict.ts            kamus lokal di DB terpisah 'tehsore-dict' (impor file, cari, hapus)
     subtitle.ts        baca SRT/VTT/transkrip YouTube + cocokkan kalimat ke subtitle (Sinkronkan)
     grade.ts           penilaian mode Tulis (LCS per karakter, dipetakan ke kata) + cek nada
     pinyin.ts          pecah pinyin ke suku kata + nada (diakritik/angka, ü/v/u:)
@@ -41,7 +49,7 @@ src/
     mastery.ts         status kata Baru/Belajar/Hafal + mode pinyin
     stats.ts           progres, akurasi sesi, kalimat dikuasai
     vocab.ts           bank kata: VocabItem, Leitner 1/3/7/14/30, studyDeck, toCsv
-    db.ts              IndexedDB v3: lessons, media (blob), progress, vocab, mastery; cadangan v2, pulihkan gabung/ganti, migrasi (test: db.test.ts dengan fake-indexeddb)
+    db.ts              IndexedDB v4: lessons, media (blob), progress, vocab, mastery, activity; cadangan v2, pulihkan gabung/ganti, migrasi (test: db.test.ts dengan fake-indexeddb)
     tts.ts             Web Speech API
     prompt.ts          prompt Gemini (sinkronkan dengan docs/gemini-prompt.md)
   player/
@@ -51,9 +59,11 @@ src/
     sync.ts            locate() + isControlled() (murni, ada test)
     engine.ts          PlaybackEngine singleton: tick 100 ms, ulang/jeda/shadowing/berhenti, loop TTS, lanjut pelajaran
     mediaSession.ts    Media Session API (progressive enhancement)
+    activityTracker.ts catat detik memutar + kalimat ke riwayat
   store/
     settings.ts        pengaturan (persist ke localStorage)
-    app.ts             pustaka, pelajaran aktif, indeks, progres, sumber aktif (src/ytUrl), bank kata, toast
+    app.ts             pustaka, pelajaran aktif, indeks, progres, sumber aktif (src/ytUrl), bank kata, edit kalimat, toast
+    activity.ts        riwayat belajar (ditulis berkelompok tiap 3 dtk)
   components/          UI React (kontrak visual: DESIGN.md)
     AppBar             52 px: Pustaka, judul, progres · mode · pinyin 3 tingkat, Kosakata (badge), Impor
     Companion          kolom kanan 35% (bottom sheet di atas dock < 1024 px): MediaPanel + Inspector
@@ -61,12 +71,15 @@ src/
     Inspector          Inspektur Kata: arti, kalimat asal, Lafalkan, status Baru/Belajar/Hafal, Simpan
     modes/             ReadView (Baca), ListenView (Dengar), WriteView (Tulis), LessonMeta
     Words, Tooltip     kata per ruby (data-m = status) / arti saat hover
-    Dock               sumber, −5/Putar/+5, timeline, kecepatan, Loop Kalimat, Auto-Scroll
+    Dock               sumber, −5/Putar/+5, timeline, kecepatan, Loop A–B, Loop Kalimat, Auto-Scroll
     LibrarySheet       Pustaka: Hari ini (TodayPanel), progres, unduh JSON, hapus (AlertDialog)
     BackupPanel        cadangan, pulihkan dengan pratinjau, status & perlindungan penyimpanan
     TimingEditor       Edit timestamp (lazy)
+    LineEditor         Edit kalimat: hanzi/pinyin/arti/catatan + pecahan kata (lazy, ikon pensil di kartu)
+    HistoryPanel       kalender riwayat di Pustaka
+    DictPanel, DictBox pasang/hapus kamus CC-CEDICT; arti kamus di Inspektur Kata
     ImportDialog       JSON pelajaran (Periksa → pratinjau → Simpan), link YouTube, file lokal, Sinkronkan dari subtitle
-    VocabDialog        Bank Kata: Ulasan Hari Ini (flashcard) + Semua Kosakata (cari, saring, CSV)
+    VocabDialog        Bank Kata: Ulasan (Hanzi→arti, Arti→hanzi, Dengar, Dikte) + Semua Kosakata (cari, saring, CSV)
     Segmented, ui/     kontrol segmen (ToggleGroup) + primitif shadcn
   hooks/useShortcuts.ts  Spasi, ←/→, R, T, 1/2/3, S, Esc
   hooks/useTheme.ts      kelas .dark (Terang/Gelap/Sistem)
@@ -90,6 +103,7 @@ Sumber suara bisa diganti per pelajaran lewat dock (`setSrc`): YouTube (`ytUrl`,
 - **Engine bukan React.** Logika waktu/pemutaran ada di `player/engine.ts` dan membaca store lewat `getState()`. Komponen tidak boleh mengatur pemutar langsung; selalu lewat `engine.*`.
 - **`isControlled`** (`player/sync.ts`): bila mode Tulis, Loop, ulang > 1 atau jeda > 0 (hanya di Dengar), atau berhenti tiap kalimat (hanya di Baca), engine yang memutuskan pindah kalimat di `e`. Kalau tidak, indeks cukup mengikuti waktu video.
 - **Penilaian pinyin** mengabaikan spasi dan tanda baca; ü = v. Nada: umpan balik saja, kecuali Wajib Nada aktif (mā atau ma1; netral = tanpa tanda/5/0). Pembanding nada = nada asli kata di JSON (tanpa sandhi).
+- **Kamus dan file besar tidak pernah diunduh aplikasi.** CC-CEDICT dipilih pengguna dari file; data kamus di DB terpisah dan tidak ikut cadangan.
 - **Data belajar tidak diubah diam-diam.** Status kata tidak pernah diubah otomatis oleh ulasan (hanya saran "siap Hafal"); impor menampilkan pratinjau; pemulihan cadangan menampilkan rencana dulu; editor timestamp hanya memperingatkan tumpang tindih.
 - **Warna hanya lewat token** (`DESIGN.md`), termasuk tema gelap. Jangan menulis hex di komponen.
 - **Tampilan mengikuti `DESIGN.md`** (token, tipografi, gerak). Referensi DuDu Reader di `docs/references/` sudah tidak dipakai; jangan kembali ke tata letaknya (video mini mengambang, toolbar penuh tombol).
@@ -114,7 +128,8 @@ Rinciannya di `docs/architecture.md`.
 - [x] Tahap 4 — editor timestamp: tap-to-sync, geser ±0,1 dtk per kalimat, undo/redo, validasi
 - [x] Tahap 5 — PWA (manifest, offline shell, pembaruan), bottom sheet HP, keyboard dikte
 - [x] Peningkatan 2026 (rincian `docs/progress-2026.md`): cadangan v2 + pulihkan dengan pratinjau, migrasi teruji, tema gelap, gerak CSS, nada/sandhi, kosakata ingat/lupa, Hari ini, shadowing, pratinjau impor, deteksi aksara, Media Session
-- [ ] Belum: panduan deploy tertulis, uji di perangkat fisik, uji E2E
+- [x] Peningkatan Desember 2026: edit kalimat + tanda sudah diperiksa, kartu dua arah + dengar + dikte kata, loop A–B, riwayat belajar (DB v4), kamus CC-CEDICT lokal, oxlint, E2E Playwright
+- [ ] Belum: panduan deploy tertulis, uji di perangkat fisik, push ke GitHub
 
 ## Catatan untuk pengujian manual
 
