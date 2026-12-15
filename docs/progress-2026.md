@@ -52,9 +52,9 @@ File ini dipakai untuk melanjutkan pekerjaan bila sesi terputus. Centang = seles
 - [x] Deteksi aksara tradisional vs sederhana
 
 ### Fase 4 — PWA & performa
-- [ ] Media Session API
-- [ ] PWA: manifest, ikon, service worker shell, alur pembaruan
-- [ ] Audit re-render tick 100 ms
+- [x] Media Session API
+- [x] PWA: manifest, ikon, service worker shell, alur pembaruan
+- [x] Audit re-render tick 100 ms
 
 ### QA
 - [ ] Loop 1 fungsional · [ ] Loop 2 UX/responsif · [ ] Loop 3 performa/keandalan

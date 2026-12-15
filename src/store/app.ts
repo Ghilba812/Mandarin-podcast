@@ -32,6 +32,7 @@ export type ImportTab = 'json' | 'youtube' | 'file' | 'sync';
 export interface Toast {
   text: string;
   id: number;
+  action?: { label: string; run: () => void };
 }
 
 interface AppState {
@@ -106,7 +107,7 @@ interface AppState {
   saveTimes: (spans: Span[]) => Promise<string>;
   setDrawer: (v: boolean) => void;
   openPanel: (p: Panel, tab?: ImportTab) => void;
-  notify: (text: string) => void;
+  notify: (text: string, action?: Toast['action']) => void;
 }
 
 let saveTimer: ReturnType<typeof setTimeout> | undefined;
@@ -396,8 +397,8 @@ export const useApp = create<AppState>()((set, get) => ({
   setDrawer: (drawer) => set({ drawer }),
   openPanel: (panel, tab) => set(tab ? { panel, importTab: tab } : { panel }),
 
-  notify(text) {
-    set({ toast: { text, id: Date.now() } });
+  notify(text, action) {
+    set({ toast: { text, id: Date.now(), action } });
   },
 }));
 
