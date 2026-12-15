@@ -20,10 +20,36 @@ export function locate(lines: Pick<Line, 's'>[], t: number): number {
   return ans;
 }
 
+interface PlaySettings {
+  mode: string;
+  rep: number;
+  gap: number;
+  pauseEach: boolean;
+  sayTr?: boolean;
+  loop?: boolean;
+}
+
+/**
+ * Pengaturan yang benar-benar berlaku di mode aktif. Tiap pengaturan hanya
+ * berlaku di mode tempat ia bisa dilihat: ulang/jeda/bacakan arti di Dengar,
+ * berhenti tiap kalimat di Baca. Loop Kalimat (dock) berlaku di semua mode.
+ */
+export function effective(s: PlaySettings) {
+  const listen = s.mode === 'dengar';
+  return {
+    rep: listen ? Math.max(1, s.rep) : 1,
+    gap: listen ? s.gap : 0,
+    sayTr: listen && !!s.sayTr,
+    stop: s.mode === 'tulis' || (s.mode === 'baca' && s.pauseEach),
+    loop: !!s.loop,
+  };
+}
+
 /**
  * Mode "terkendali": engine yang memutuskan kapan pindah kalimat
  * (ulang, jeda, berhenti tiap kalimat, loop kalimat, mode Tulis). Kalau tidak, teks hanya mengikuti video.
  */
-export function isControlled(s: { mode: string; rep: number; gap: number; pauseEach: boolean; loop?: boolean }): boolean {
-  return s.mode === 'tulis' || s.rep > 1 || s.gap > 0 || s.pauseEach || !!s.loop;
+export function isControlled(s: PlaySettings): boolean {
+  const e = effective(s);
+  return e.stop || e.loop || e.rep > 1 || e.gap > 0;
 }

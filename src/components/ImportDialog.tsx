@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react';
-import { Check, Copy, FileUp, Link2, Upload } from 'lucide-react';
+import { useDeferredValue, useEffect, useMemo, useState } from 'react';
+import { Check, Copy, FileUp, Link2, Upload, Wand2 } from 'lucide-react';
 import { GEMINI_PROMPT } from '@/lib/prompt';
-import { youtubeId } from '@/lib/text';
+import { formatClock, youtubeId } from '@/lib/text';
+import { alignLines, parseSubtitle } from '@/lib/subtitle';
 import { useApp, type ImportTab } from '@/store/app';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -30,13 +31,16 @@ export function ImportDialog() {
           <div className="px-6 pt-4">
             <TabsList>
               <TabsTrigger value="json" className="px-3">
-                JSON pelajaran
+                JSON
               </TabsTrigger>
               <TabsTrigger value="youtube" className="px-3">
-                Link YouTube
+                YouTube
               </TabsTrigger>
               <TabsTrigger value="file" className="px-3">
-                File lokal
+                File
+              </TabsTrigger>
+              <TabsTrigger value="sync" className="px-3">
+                Sinkronkan
               </TabsTrigger>
             </TabsList>
           </div>
@@ -49,6 +53,9 @@ export function ImportDialog() {
             </TabsContent>
             <TabsContent value="file">
               <FileTab title={title} onDone={close} />
+            </TabsContent>
+            <TabsContent value="sync">
+              <SyncTab onDone={close} />
             </TabsContent>
           </div>
         </Tabs>
@@ -234,6 +241,130 @@ function FileTab({ title, onDone }: { title?: string; onDone: () => void }) {
         <span className="text-xs text-ink-2">mp3, m4a, wav, mp4, webm</span>
         <input type="file" accept="audio/*,video/*" className="sr-only" onChange={(e) => void take(e.target.files?.[0])} />
       </label>
+    </div>
+  );
+}
+
+/** Sinkronkan dari subtitle: cocokkan kalimat pelajaran dengan SRT/VTT/transkrip YouTube. */
+function SyncTab({ onDone }: { onDone: () => void }) {
+  const lesson = useApp((s) => s.lesson);
+  const [text, setText] = useState('');
+  const [busy, setBusy] = useState(false);
+  const deferred = useDeferredValue(text);
+  const app = useApp.getState();
+
+  const cues = useMemo(() => parseSubtitle(deferred), [deferred]);
+  const result = useMemo(() => (lesson && cues.length ? alignLines(lesson.lines, cues) : null), [lesson, cues]);
+  if (!lesson) return null;
+
+  const missing = result ? lesson.lines.map((l, i) => ({ l, i })).filter(({ i }) => !result.times[i]) : [];
+  const firstHit = result?.times.find(Boolean);
+
+  const apply = async () => {
+    if (!result) return;
+    setBusy(true);
+    try {
+      app.notify(await app.applySync(result.times));
+      setText('');
+      onDone();
+    } catch (e) {
+      app.notify((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="flex flex-col gap-4">
+      <p className="text-[13px] text-pretty text-ink-2">
+        Cocokkan kalimat <b className="font-semibold text-ink">{lesson.title}</b> dengan subtitle bertimestamp. Hanya waktunya yang
+        berubah; kalimat, pinyin, dan arti tetap.
+      </p>
+      <ol className="grid gap-1.5 text-[13px] text-pretty text-ink-2">
+        <li>
+          <b className="font-semibold text-ink">1.</b> Di YouTube, buka deskripsi video → <b className="font-semibold text-ink">Tampilkan transkrip</b>,
+          pilih bahasa Mandarin, lalu blok dan salin semua teksnya. Atau siapkan file .srt / .vtt.
+        </li>
+        <li>
+          <b className="font-semibold text-ink">2.</b> Tempel di bawah. Hasil pencocokan langsung terlihat sebelum dipasang.
+        </li>
+      </ol>
+
+      {lesson.builtin && (
+        <p className="rounded-md bg-subtle px-3 py-2 text-[13px] text-pretty text-ink-2">
+          Pelajaran bawaan tidak bisa diubah. Buka pelajaran milikmu sendiri dulu lewat Pustaka.
+        </p>
+      )}
+
+      <label className="grid gap-1.5">
+        <span className="text-xs font-semibold">Subtitle</span>
+        <textarea
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          rows={7}
+          spellCheck={false}
+          placeholder={'0:00\n大家好，欢迎收听…\n0:05\n…'}
+          className={field + ' min-h-36 resize-y py-2 font-mono text-[12px] leading-relaxed'}
+        />
+      </label>
+      <Button variant="outline" size="sm" className="self-start" asChild>
+        <label>
+          <FileUp /> Pilih file .srt / .vtt
+          <input type="file" accept=".srt,.vtt,.txt,text/vtt" hidden onChange={async (e) => setText((await e.target.files?.[0]?.text()) ?? '')} />
+        </label>
+      </Button>
+
+      {text.trim() && (
+        <div className="rounded-lg border border-hairline bg-subtle px-4 py-3 text-[13px]" aria-live="polite">
+          {!cues.length ? (
+            <p className="text-bad">Tidak ada timestamp yang terbaca. Pastikan timestamp ikut tersalin (mis. 0:05 atau 00:00:05,000).</p>
+          ) : (
+            result && (
+              <>
+                <p>
+                  <span className="num font-semibold">{cues.length}</span> potongan subtitle terbaca ·{' '}
+                  <span className={'num font-semibold ' + (result.matched / lesson.lines.length >= 0.8 ? 'text-ok' : 'text-bad')}>
+                    {result.matched} dari {lesson.lines.length}
+                  </span>{' '}
+                  kalimat cocok
+                  <span className="num text-ink-2"> ({result.coverage}% huruf)</span>
+                </p>
+                {firstHit && (
+                  <p className="mt-1 text-ink-2">
+                    Kalimat pertama yang cocok mulai di <span className="num text-ink">{formatClock(firstHit.s)}</span>.
+                  </p>
+                )}
+                {missing.length > 0 && (
+                  <details className="mt-2">
+                    <summary className="cursor-pointer text-ink-2">
+                      {missing.length} kalimat tidak ketemu (timestamp lamanya dipertahankan)
+                    </summary>
+                    <ul className="mt-2 grid gap-1">
+                      {missing.slice(0, 8).map(({ l, i }) => (
+                        <li key={i} className="flex gap-2">
+                          <span className="num w-8 shrink-0 text-ink-2">#{i + 1}</span>
+                          <span className="font-zh truncate">{l.zh}</span>
+                        </li>
+                      ))}
+                      {missing.length > 8 && <li className="text-ink-2">…dan {missing.length - 8} lainnya</li>}
+                    </ul>
+                  </details>
+                )}
+                {result.matched === 0 && (
+                  <p className="mt-2 text-pretty text-bad">
+                    Tidak ada kalimat yang cocok. Mungkin subtitle-nya bahasa lain atau aksara tradisional (pelajaran memakai aksara sederhana).
+                  </p>
+                )}
+              </>
+            )
+          )}
+        </div>
+      )}
+
+      <Button onClick={apply} disabled={busy || lesson.builtin || !result?.matched} className="self-end">
+        <Wand2 />
+        {busy ? 'Memasang…' : 'Pasang timestamp'}
+      </Button>
     </div>
   );
 }

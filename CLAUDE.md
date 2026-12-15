@@ -28,6 +28,7 @@ src/
     lesson/parse.ts    extractJson → normalizeLesson → finishLines; mergeLesson
     lesson/blocks.ts   buildBlocks: kartu per kalimat / per paragraf (field `group`)
     lesson/builtin.ts  5 episode bawaan (TTS), format ringkas
+    subtitle.ts        baca SRT/VTT/transkrip YouTube + cocokkan kalimat ke subtitle (Sinkronkan)
     grade.ts           penilaian mode Tulis (LCS per karakter, dipetakan ke kata)
     mastery.ts         status kata Baru/Belajar/Hafal + mode pinyin
     stats.ts           progres, akurasi sesi, kalimat dikuasai
@@ -53,7 +54,7 @@ src/
     Words, Tooltip     kata per ruby (data-m = status) / arti saat hover
     Dock               sumber, −5/Putar/+5, timeline, kecepatan, Loop Kalimat, Auto-Scroll
     LibrarySheet       Pustaka: progres, unduh JSON, hapus (AlertDialog), cadangan
-    ImportDialog       JSON pelajaran, link YouTube, file lokal
+    ImportDialog       JSON pelajaran, link YouTube, file lokal, Sinkronkan dari subtitle
     VocabDialog        Bank Kata: Ulasan Hari Ini (flashcard) + Semua Kosakata (cari, saring, CSV)
     Segmented, ui/     kontrol segmen (ToggleGroup) + primitif shadcn
   hooks/useShortcuts.ts  Spasi, ←/→, R, T, 1/2/3, S, Esc
@@ -71,7 +72,7 @@ Sumber suara bisa diganti per pelajaran lewat dock (`setSrc`): YouTube (`ytUrl`,
 
 - **Format pelajaran** didefinisikan di `docs/lesson-format.md` dan `lib/lesson/parse.ts`. Kalau formatnya diubah, ubah keduanya, plus `lib/prompt.ts` dan `docs/gemini-prompt.md`.
 - **Engine bukan React.** Logika waktu/pemutaran ada di `player/engine.ts` dan membaca store lewat `getState()`. Komponen tidak boleh mengatur pemutar langsung; selalu lewat `engine.*`.
-- **`isControlled`**: bila mode Tulis, ulang > 1, jeda > 0, berhenti tiap kalimat, atau Loop, engine yang memutuskan pindah kalimat di `e`. Kalau tidak, indeks cukup mengikuti waktu video.
+- **`isControlled`** (`player/sync.ts`): bila mode Tulis, Loop, ulang > 1 atau jeda > 0 (hanya di Dengar), atau berhenti tiap kalimat (hanya di Baca), engine yang memutuskan pindah kalimat di `e`. Kalau tidak, indeks cukup mengikuti waktu video.
 - **Penilaian pinyin** mengabaikan nada, spasi, dan tanda baca; ü = v. Mode ketat nada belum ada.
 - **Tampilan mengikuti `DESIGN.md`** (token, tipografi, gerak). Referensi DuDu Reader di `docs/references/` sudah tidak dipakai; jangan kembali ke tata letaknya (video mini mengambang, toolbar penuh tombol).
 - **Anti-slop** — dilarang: gradien ungu/indigo/cyan, banner hero ala pemasaran, teks yang sama diulang di setiap blok, emoji sebagai ikon, teks bercahaya (glow), animasi berdenyut, video mengambang yang menutupi teks, nama placeholder palsu. Ikon hanya lucide (stroke 1,5 px) dan hanya bila membantu. Angka pakai `.num` (mono, tabular).
@@ -91,6 +92,7 @@ Rinciannya di `docs/architecture.md`.
 - [x] ~~Tampilan ala DuDu Reader~~ (diganti) — kartu per kalimat/paragraf (`group`), dock bawah dengan 3 sumber, tooltip arti
 - [x] Desain ulang 2026 (DESIGN.md) — Tailwind + shadcn, app bar 52 px, ruang kerja 65/35 dengan Media + Inspektur Kata, status kata Baru/Belajar/Hafal, pinyin 3 tingkat, mode Dengar dengan panggung sendiri, dikte dengan diff per huruf + akurasi sesi, Pustaka dengan progres, Bank Kata dengan pencarian/saringan
 - [x] Tahap 3 — bank kata: simpan kata dari panel kata (dengan kalimat + detik asal), daftar, flashcard dengan Leitner 1/3/7/14/30 hari, ekspor CSV untuk Anki
+- [x] Sinkronkan dari subtitle — tempel transkrip YouTube / file .srt .vtt, kalimat dicocokkan otomatis (LCS), s/e diisi; pratinjau sebelum dipasang
 - [ ] Tahap 4 — editor sinkron: tap-to-sync (tekan spasi di awal tiap kalimat) untuk transkrip tanpa timestamp, geser ±0,1 dtk per kalimat, simpan ke JSON
 - [ ] Tahap 5 — PWA (bisa dipasang di HP, offline), tampilan HP dirapikan, panduan deploy
 

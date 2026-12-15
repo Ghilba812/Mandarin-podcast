@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import type { Lesson, Progress, SourceType, Word } from '@/lib/types';
 import { makeVocab, review, type VocabItem } from '@/lib/vocab';
 import { today, youtubeId } from '@/lib/text';
+import { applyTimes, type AlignResult } from '@/lib/subtitle';
 import { markOnSave, setMark, type Marks, type Mastery } from '@/lib/mastery';
 import type { GradeResult } from '@/lib/grade';
 import { BUILTIN_LESSONS } from '@/lib/lesson/builtin';
@@ -24,7 +25,7 @@ export interface WordPick {
 }
 
 export type Panel = 'library' | 'import' | 'vocab' | null;
-export type ImportTab = 'json' | 'youtube' | 'file';
+export type ImportTab = 'json' | 'youtube' | 'file' | 'sync';
 
 export interface Toast {
   text: string;
@@ -89,6 +90,8 @@ interface AppState {
   loadMarks: () => Promise<void>;
   setMastery: (hz: string, m: Mastery) => Promise<void>;
   toggleTr: (from: number) => void;
+  /** Pasang timestamp hasil Sinkronkan dari subtitle ke pelajaran aktif dan simpan. */
+  applySync: (times: AlignResult['times']) => Promise<string>;
   setDrawer: (v: boolean) => void;
   openPanel: (p: Panel, tab?: ImportTab) => void;
   notify: (text: string) => void;
@@ -328,6 +331,22 @@ export const useApp = create<AppState>()((set, get) => ({
     set({ openTr: o.includes(from) ? o.filter((x) => x !== from) : [...o, from] });
   },
 
+  async applySync(times) {
+    const { lesson, lessons } = get();
+    if (!lesson) return 'Belum ada pelajaran yang dibuka.';
+    if (lesson.builtin) return 'Pelajaran bawaan tidak bisa diubah. Unduh JSON-nya lalu impor sebagai pelajaran sendiri.';
+    const next = finishLines({ ...lesson, lines: applyTimes(lesson.lines, times) });
+    const stored = toStored(next);
+    await store.putLesson(stored);
+    set({ lesson: next, lessons: lessons.map((l) => (l.id === next.id ? stored : l)) });
+    const n = times.filter(Boolean).length;
+    let msg = `Timestamp diperbarui: ${n} dari ${lesson.lines.length} kalimat.`;
+    if (getSettings().offset) {
+      getSettings().update({ offset: 0 });
+      msg += '\nGeser timestamp dikembalikan ke 0.';
+    }
+    return msg;
+  },
   setDrawer: (drawer) => set({ drawer }),
   openPanel: (panel, tab) => set(tab ? { panel, importTab: tab } : { panel }),
 

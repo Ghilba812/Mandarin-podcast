@@ -2,7 +2,7 @@ import { getApp, useApp } from '@/store/app';
 import { getSettings, useSettings } from '@/store/settings';
 import { hasTimes } from '@/lib/lesson/parse';
 import { cancelSpeech, say, ttsRate } from '@/lib/tts';
-import { isControlled, locate } from './sync';
+import { effective, isControlled, locate } from './sync';
 import type { MediaAdapter } from './types';
 
 const TICK_MS = 100;
@@ -39,7 +39,7 @@ class PlaybackEngine {
     });
     useSettings.subscribe((s, prev) => {
       if (s.rate !== prev.rate) this.adapter?.setRate(s.rate);
-      if (s.rep !== prev.rep) this.repLeft = s.rep - 1;
+      if (s.rep !== prev.rep || s.mode !== prev.mode) this.repLeft = effective(s).rep - 1;
     });
   }
 
@@ -77,7 +77,7 @@ class PlaybackEngine {
   }
 
   private resetLine(fromSync = false) {
-    this.repLeft = getSettings().rep - 1;
+    this.repLeft = effective(getSettings()).rep - 1;
     this.ended = -1;
     if (!fromSync) this.coolUntil = Date.now() + 400;
   }
@@ -121,6 +121,7 @@ class PlaybackEngine {
     const { lesson, index } = getApp();
     if (!a || !lesson) return;
     const set = getSettings();
+    const eff = effective(set);
     const line = lesson.lines[index];
     if (set.loop || this.repLeft > 0) {
       if (!set.loop) this.repLeft--;
@@ -129,7 +130,7 @@ class PlaybackEngine {
       a.seek((line.s ?? 0) - set.offset);
       return;
     }
-    if (set.mode === 'tulis' || set.pauseEach) {
+    if (eff.stop) {
       a.pause();
       return;
     }
@@ -140,7 +141,7 @@ class PlaybackEngine {
         void this.lessonEnd();
       }
     };
-    if (set.gap > 0) {
+    if (eff.gap > 0) {
       a.pause();
       this.waiting = true;
       setTimeout(() => {
@@ -149,7 +150,7 @@ class PlaybackEngine {
         advance();
         this.coolUntil = Date.now() + 400;
         a.play();
-      }, set.gap * 1000);
+      }, eff.gap * 1000);
     } else advance();
   }
 
@@ -244,19 +245,20 @@ class PlaybackEngine {
       const { lesson, index } = getApp();
       if (!lesson) return;
       const set = getSettings();
+      const eff = effective(set);
       const line = lesson.lines[index];
-      for (let k = 0; k < set.rep && this.ttsRun === id; k++) {
+      for (let k = 0; k < eff.rep && this.ttsRun === id; k++) {
         await say(line.zh, 'zh-CN', ttsRate(set.rate));
-        if (k < set.rep - 1) await wait(600);
+        if (k < eff.rep - 1) await wait(600);
       }
       if (this.ttsRun !== id) return;
-      if (set.sayTr && set.mode !== 'tulis' && line.tr) {
+      if (eff.sayTr && line.tr) {
         await wait(300);
         await say(line.tr, 'id-ID', 1);
         if (this.ttsRun !== id) return;
       }
-      if (set.mode === 'tulis' || set.pauseEach) return this.stopTts();
-      await wait(Math.max(400, set.gap * 1000));
+      if (eff.stop) return this.stopTts();
+      await wait(Math.max(400, eff.gap * 1000));
       if (this.ttsRun !== id) return;
       if (getSettings().loop) continue;
       if (index < lesson.lines.length - 1) this.goto(index + 1);

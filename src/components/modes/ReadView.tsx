@@ -103,8 +103,15 @@ function SyncSettings({ timed }: { timed: boolean }) {
   return (
     <Popover>
       <PopoverTrigger asChild>
-        <Button variant="ghost" size="icon-sm" aria-label="Pengaturan sinkron">
+        <Button
+          variant="ghost"
+          size={pauseEach || offset ? 'sm' : 'icon-sm'}
+          aria-label={pauseEach ? 'Pengaturan sinkron (berhenti tiap kalimat aktif)' : 'Pengaturan sinkron'}
+          className={pauseEach || offset ? 'text-vermilion' : undefined}
+        >
           <Settings2 />
+          {pauseEach && <span className="max-sm:hidden">Berhenti tiap kalimat</span>}
+          {!pauseEach && !!offset && <span className="num">{offset > 0 ? '+' : ''}{offset.toFixed(1)} s</span>}
         </Button>
       </PopoverTrigger>
       <PopoverContent align="end" className="w-72 p-4">
@@ -126,6 +133,9 @@ function SyncSettings({ timed }: { timed: boolean }) {
           </span>
         </div>
         <p className="mt-3 text-xs text-pretty text-ink-2">Pakai geser timestamp bila teks selalu terlalu cepat atau lambat dibanding suara.</p>
+        <Button variant="outline" size="sm" className="mt-3 w-full" onClick={() => useApp.getState().openPanel('import', 'sync')}>
+          Sinkronkan dari subtitle…
+        </Button>
       </PopoverContent>
     </Popover>
   );

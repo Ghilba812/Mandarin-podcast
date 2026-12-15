@@ -30,6 +30,7 @@ Audio saja ───────┘                                          │
 | Adapter media | `src/player/media.ts` | `<audio>`/`<video>` dari blob di IndexedDB |
 | TTS | `src/lib/tts.ts` + loop di `engine.ts` | `speechSynthesis` zh-CN per kalimat |
 | Mesin sinkron | `src/player/engine.ts`, `sync.ts` | pencarian biner `s`; jeda otomatis di `e`; ulang N×; offset global |
+| Sinkronkan dari subtitle | `src/lib/subtitle.ts`, `ImportDialog.tsx` | SRT/VTT/teks panel transkrip YouTube → potongan bertimestamp; huruf subtitle diberi waktu (dibagi rata per potongan); tiap kalimat dicari berurutan dengan LCS di potongan sepanjang kalimat; yang tidak ketemu mempertahankan timestamp lama |
 | Penilaian Tulis | `src/lib/grade.ts` | LCS per karakter → per kata; pinyin tanpa nada, ü = v |
 | Penyimpanan | `src/lib/db.ts` | stores: `lessons`, `media`, `progress`, `vocab`, `mastery` (DB versi 3); cadangan JSON memuat semuanya kecuali media |
 | Bank kata | `src/lib/vocab.ts`, `VocabDialog.tsx` | satu entri per hanzi + kalimat/detik asal; Leitner 1/3/7/14/30 hari; CSV (BOM UTF-8) |
@@ -58,7 +59,9 @@ Kontrak visual ada di `DESIGN.md` (token warna, tipografi, jarak, gerak, aturan 
 
 ## Batasan
 
-- Transkrip YouTube tidak bisa diambil otomatis dari browser (CORS) → salin manual.
+- Transkrip YouTube tidak bisa diambil otomatis dari browser (CORS, dan API resmi hanya untuk pemilik video) → salin dari panel "Tampilkan transkrip" lalu pakai Impor › Sinkronkan.
+- Subtitle aksara tradisional tidak cocok dengan pelajaran beraksara sederhana.
+- Pengaturan hanya berlaku di mode tempat ia terlihat (`effective()` di `player/sync.ts`): ulang/jeda/bacakan arti di Dengar, berhenti tiap kalimat di Baca.
 - Video yang mematikan embed (error 101/150) → unduh audio, pakai `source.type: "file"`.
 - Di HP, YouTube berhenti saat layar terkunci; file audio lebih andal untuk mode Dengar.
 
