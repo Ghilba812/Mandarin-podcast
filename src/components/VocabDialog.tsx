@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { BookOpen, Download, Play, Search, Trash2, Volume2 } from 'lucide-react';
-import { MASTERY, masteryOf, type Mastery } from '@/lib/mastery';
-import { dueCount, filterVocab, INTERVALS, nextDue, studyDeck, toCsv, type VocabItem } from '@/lib/vocab';
+import { MASTERY, masteryOf } from '@/lib/mastery';
+import { dueCount, filterVocab, type VocabFilter, INTERVALS, nextDue, studyDeck, toCsv, type VocabItem } from '@/lib/vocab';
 import { formatClock, today } from '@/lib/text';
 import { engine } from '@/player/engine';
 import { useApp } from '@/store/app';
@@ -185,7 +185,7 @@ function AllWords() {
   const vocab = useApp((s) => s.vocab);
   const marks = useApp((s) => s.marks);
   const [q, setQ] = useState('');
-  const [m, setM] = useState<Mastery | 'all'>('all');
+  const [m, setM] = useState<VocabFilter>('all');
   const rows = useMemo(() => filterVocab(vocab, q, m, marks), [vocab, q, m, marks]);
   const app = useApp.getState();
   const t = today();
@@ -237,7 +237,13 @@ function AllWords() {
           size="sm"
           value={m}
           onChange={setM}
-          options={[{ value: 'all' as const, label: 'Semua' }, ...MASTERY.map((x) => ({ value: x.id, label: x.label }))]}
+          options={[
+            { value: 'all' as VocabFilter, label: 'Semua' },
+            ...MASTERY.map((x) => ({ value: x.id as VocabFilter, label: x.label })),
+            { value: 'sulit' as VocabFilter, label: 'Sering lupa', title: 'Lupa ≥ 2× dan lupa ≥ ingat' },
+            { value: 'siap' as VocabFilter, label: 'Siap Hafal', title: 'Diingat ≥ 3× berturut-turut, kotak ≥ 4' },
+          ]}
+          className="max-w-full overflow-x-auto"
         />
         <Button variant="outline" size="sm" className="h-10" onClick={exportCsv}>
           <Download /> Ekspor CSV (UTF-8)
@@ -294,6 +300,7 @@ function AllWords() {
                   </td>
                   <td className="num hidden px-3 py-2.5 align-top text-xs text-ink-2 md:table-cell">
                     Kotak {v.box + 1}
+                    {v.ok || v.bad ? <> · {v.ok ?? 0} ingat, {v.bad ?? 0} lupa</> : null}
                     <br />
                     {v.due <= t ? <span className="text-accent-ink">hari ini</span> : v.due}
                   </td>

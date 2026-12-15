@@ -115,6 +115,9 @@ export function ListenView({ lesson }: { lesson: Lesson }) {
             <span className="num w-9 text-right text-xs text-ink-2">{s.gap.toFixed(1)}s</span>
           </div>
         </Field>
+        <Field label="Shadowing: jeda untuk menirukan (1,2× panjang kalimat)">
+          <Switch checked={s.shadow} onCheckedChange={(v) => s.update({ shadow: v })} aria-label="Shadowing" />
+        </Field>
         <Field label="Bacakan arti (Suara AI)">
           <Switch checked={s.sayTr} onCheckedChange={(v) => s.update({ sayTr: v })} aria-label="Bacakan arti" />
         </Field>

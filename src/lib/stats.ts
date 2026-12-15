@@ -20,3 +20,21 @@ export function accuracy(scores: number[]): number | null {
 
 /** 0.42 → "42%". */
 export const pct = (x: number) => `${Math.round(x * 100)}%`;
+
+/**
+ * Antrean ulang dikte: kalimat yang sudah dicoba dengan skor < ambang, skor terendah dulu
+ * (seri: urutan kalimat). Kalimat yang belum pernah dicoba tidak masuk.
+ */
+export function retryQueue(sc: Progress['sc'] | undefined, n: number, min = 80): number[] {
+  if (!sc) return [];
+  return Object.entries(sc)
+    .map(([k, v]) => [Number(k), v] as const)
+    .filter(([k, v]) => k < n && v < min)
+    .sort((a, b) => a[1] - b[1] || a[0] - b[0])
+    .map(([k]) => k);
+}
+
+/** Kalimat berikutnya di antrean selain yang sedang dibuka; null bila kosong. */
+export function nextInQueue(queue: number[], current: number): number | null {
+  return queue.find((i) => i !== current) ?? null;
+}

@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
-import { Check, Lightbulb, Play, RotateCcw, SkipForward } from 'lucide-react';
+import { Check, Lightbulb, ListRestart, Play, RotateCcw, SkipForward, X } from 'lucide-react';
 import type { AnswerType, Lesson } from '@/lib/types';
-import { grade } from '@/lib/grade';
-import { accuracy, masteredCount } from '@/lib/stats';
+import { grade, type GradeResult } from '@/lib/grade';
+import { accuracy, masteredCount, nextInQueue, retryQueue } from '@/lib/stats';
+import { Switch } from '@/components/ui/switch';
 import { engine } from '@/player/engine';
 import { useApp } from '@/store/app';
 import { useSettings } from '@/store/settings';
@@ -22,7 +23,8 @@ export function WriteView({ lesson }: { lesson: Lesson }) {
   const sc = useApp((s) => s.progress.sc);
   const marks = useApp((s) => s.marks);
   const playing = useApp((s) => s.playing);
-  const { ansType, pinyin, update } = useSettings();
+  const retry = useApp((s) => s.retry);
+  const { ansType, pinyin, toneStrict, update } = useSettings();
   const [answer, setAnswer] = useState('');
   const input = useRef<HTMLInputElement>(null);
   const result = useRef<HTMLDivElement>(null);
@@ -43,15 +45,31 @@ export function WriteView({ lesson }: { lesson: Lesson }) {
   const hintWords = line.w.filter((w) => w.length > 1 && w[1]);
   const acc = accuracy(session);
   const app = useApp.getState();
+  const queue = retryQueue(sc, n);
 
   const check = () => {
     if (!answer.trim()) return input.current?.focus();
-    const r = grade(line, answer, ansType);
+    const r = grade(line, answer, ansType, ansType === 'py' && toneStrict);
     app.saveScore(index, r.score);
     app.setChecked(true, r);
   };
   const next = () => {
+    if (retry) {
+      const q = retryQueue(useApp.getState().progress.sc, n);
+      const to = nextInQueue(q, index);
+      if (to == null) {
+        app.setRetry(false);
+        app.notify(q.length ? 'Tinggal kalimat ini yang di bawah 80%.' : 'Antrean ulang selesai: semua kalimat yang dicoba ≥ 80%.');
+        return;
+      }
+      return engine.playLine(to);
+    }
     if (!isLast) engine.playLine(index + 1);
+  };
+  const startRetry = () => {
+    if (!queue.length) return;
+    app.setRetry(true);
+    engine.playLine(queue[0]);
   };
   const submit = () => (checked ? next() : check());
 
@@ -72,6 +90,28 @@ export function WriteView({ lesson }: { lesson: Lesson }) {
       </div>
       <Progress value={((index + (checked ? 1 : 0)) / n) * 100} className="mt-3 h-1 bg-subtle [&>*]:bg-vermilion" aria-label="Progres dikte" />
 
+      {retry ? (
+        <div className="mt-4 flex items-center justify-between gap-3 rounded-lg bg-learn px-4 py-2.5 text-[13px] text-learn-ink">
+          <span>
+            <span className="font-semibold">Antrean ulang</span> · <span className="num">{queue.length}</span> kalimat di bawah 80%, skor terendah dulu
+          </span>
+          <Button variant="ghost" size="sm" onClick={() => app.setRetry(false)} className="text-learn-ink">
+            <X /> Keluar
+          </Button>
+        </div>
+      ) : (
+        queue.length > 0 && (
+          <div className="mt-4 flex items-center justify-between gap-3 px-1 text-[13px] text-ink-2">
+            <span>
+              <span className="num font-semibold text-ink">{queue.length}</span> kalimat masih di bawah 80%.
+            </span>
+            <Button variant="outline" size="sm" onClick={startRetry}>
+              <ListRestart /> Ulangi yang lemah
+            </Button>
+          </div>
+        )
+      )}
+
       <section className="mt-6 rounded-xl border border-hairline bg-surface p-5 md:p-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
@@ -81,6 +121,13 @@ export function WriteView({ lesson }: { lesson: Lesson }) {
               <span className="kbd border-white/30 bg-transparent text-white/80">R</span>
             </Button>
           </div>
+          <div className="flex flex-wrap items-center gap-3">
+          {ansType === 'py' && (
+            <label className="flex items-center gap-2 text-[13px] text-ink-2" title="Nada salah mengurangi skor. Terima mā atau ma1; ma5/ma0 = netral.">
+              <Switch checked={toneStrict} onCheckedChange={(v) => update({ toneStrict: v })} aria-label="Wajib nada" />
+              Wajib nada
+            </label>
+          )}
           <Segmented
             label="Jawab dengan"
             size="sm"
@@ -91,6 +138,7 @@ export function WriteView({ lesson }: { lesson: Lesson }) {
               { value: 'hz', label: 'Hanzi' },
             ]}
           />
+          </div>
         </div>
 
         <label htmlFor="dictation" className="sr-only">
@@ -115,7 +163,7 @@ export function WriteView({ lesson }: { lesson: Lesson }) {
           autoCapitalize="off"
           spellCheck={false}
           readOnly={checked}
-          placeholder={ansType === 'py' ? 'Ketik pinyin (nada opsional, ü = v)' : 'Ketik hanzi yang kamu dengar'}
+          placeholder={ansType === 'py' ? (toneStrict ? 'Ketik pinyin dengan nada: nǐ hǎo atau ni3 hao3' : 'Ketik pinyin (nada opsional, ü = v)') : 'Ketik hanzi yang kamu dengar'}
           className={cn(
             'mt-5 h-14 w-full rounded-lg border border-hairline bg-ground px-4 text-[20px] outline-none placeholder:text-[15px] placeholder:text-ink-2/80 focus:border-ink focus:bg-surface',
             ansType === 'hz' && 'font-zh',
@@ -165,7 +213,7 @@ export function WriteView({ lesson }: { lesson: Lesson }) {
             </div>
             <p className={cn('mt-2 text-[20px] leading-relaxed', ansType === 'hz' && 'font-zh')}>
               {feedback.words.map((r, k) => (
-                <span key={k} className="mr-2 inline-block">
+                <span key={k} className={cn('mr-2 inline-block', r.toneBad && 'rounded-sm bg-learn px-0.5')} title={r.toneBad ? 'Nada belum tepat' : undefined}>
                   {r.chars.map((c, j) => (
                     <span key={j} className={c.ok == null ? undefined : c.ok ? 'diff-ok' : 'diff-bad'}>
                       {c.c}
@@ -177,6 +225,7 @@ export function WriteView({ lesson }: { lesson: Lesson }) {
             <p className="mt-1 text-xs text-ink-2">
               <span className="diff-ok font-semibold">Hijau</span> = benar · <span className="diff-bad font-semibold">merah</span> = terlewat atau salah
             </p>
+            {feedback.tones && <ToneNote t={feedback.tones} strict={toneStrict} base={feedback.base} score={feedback.score} />}
             <div className="mt-5 rounded-lg bg-subtle px-4 py-3">
               <p className={cn('zh text-[22px]', pinyin === 'off' && 'py-off')}>
                 <Words line={line} at={index} marks={marks} pinyin={pinyin} />
@@ -195,6 +244,40 @@ function Stat({ label, value }: { label: string; value: string }) {
     <div>
       <dt className="text-xs font-medium text-ink-2">{label}</dt>
       <dd className="num text-[20px] font-semibold">{value}</dd>
+    </div>
+  );
+}
+
+/** Umpan balik nada. Di mode biasa hanya informasi; dengan Wajib Nada ikut mengurangi skor. */
+function ToneNote({ t, strict, base, score }: { t: NonNullable<GradeResult['tones']>; strict: boolean; base?: number; score: number }) {
+  if (t.untoned)
+    return (
+      <p className="mt-2 text-[13px] text-ink-2">
+        {strict ? 'Wajib nada aktif: jawaban tanpa nada dihitung salah nada.' : 'Tulis nada (mā atau ma1) untuk mendapat umpan balik nada.'}
+      </p>
+    );
+  if (!t.total) return null;
+  if (!t.wrong) return <p className="mt-2 text-[13px] text-ok">Semua nada tepat ({t.total} suku kata).</p>;
+  return (
+    <div className="mt-2 text-[13px] text-pretty">
+      <span className="font-semibold text-learn-ink">
+        Nada: {t.wrong} dari {t.total} suku kata belum tepat
+      </span>
+      <span className="text-ink-2">
+        {' '}
+        —{' '}
+        {t.errors.slice(0, 4).map((e, k) => (
+          <span key={k}>
+            {k > 0 && ', '}
+            <s>{e.got}</s> → <span className="font-semibold text-ink">{e.want}</span>
+          </span>
+        ))}
+        {t.errors.length > 4 && ' …'}
+      </span>
+      <span className="block text-xs text-ink-2">
+        {strict && base != null ? `Skor huruf ${base}% → ${score}% karena nada. ` : 'Tidak memengaruhi skor (Wajib nada mati). '}
+        Pembanding: nada asli kata, tanpa perubahan nada (sandhi).
+      </span>
     </div>
   );
 }

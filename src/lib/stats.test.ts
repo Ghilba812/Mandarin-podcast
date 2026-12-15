@@ -39,3 +39,14 @@ describe('jatuh tempo', () => {
     expect(nextDue(items, '2026-12-30')).toBeNull();
   });
 });
+
+describe('antrean ulang dikte', () => {
+  it('skor < 80, terendah dulu, seri menurut urutan', async () => {
+    const { retryQueue, nextInQueue } = await import('./stats');
+    const q = retryQueue({ 0: 90, 1: 40, 2: 79, 3: 40, 9: 10 }, 5);
+    expect(q).toEqual([1, 3, 2]);
+    expect(nextInQueue(q, 1)).toBe(3);
+    expect(nextInQueue([1], 1)).toBeNull();
+    expect(retryQueue(undefined, 5)).toEqual([]);
+  });
+});

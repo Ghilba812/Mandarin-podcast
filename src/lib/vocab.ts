@@ -23,6 +23,13 @@ export interface VocabItem {
   box: number;
   /** Jatuh tempo berikutnya, YYYY-MM-DD. */
   due: string;
+  /** Riwayat ulasan (opsional; data lama belum punya). */
+  ok?: number;
+  bad?: number;
+  /** Benar berturut-turut sejak salah terakhir. */
+  streak?: number;
+  /** Tanggal ulasan terakhir, YYYY-MM-DD. */
+  last?: string;
 }
 
 /** Jarak ulang (hari) per kotak Leitner. */
@@ -63,10 +70,22 @@ export function makeVocab(word: Word, src: VocabSource, today: string, now = Dat
 
 /** Ingat → naik satu kotak, ulang setelah INTERVALS[kotak lama]. Lupa → kotak 0, ulang besok. */
 export function review(item: VocabItem, ok: boolean, today: string): VocabItem {
-  if (!ok) return { ...item, box: 0, due: addDays(today, INTERVALS[0]) };
+  const hist = ok
+    ? { ok: (item.ok ?? 0) + 1, bad: item.bad ?? 0, streak: (item.streak ?? 0) + 1, last: today }
+    : { ok: item.ok ?? 0, bad: (item.bad ?? 0) + 1, streak: 0, last: today };
+  if (!ok) return { ...item, ...hist, box: 0, due: addDays(today, INTERVALS[0]) };
   const box = Math.min(item.box, INTERVALS.length - 1);
-  return { ...item, box: Math.min(box + 1, INTERVALS.length - 1), due: addDays(today, INTERVALS[box]) };
+  return { ...item, ...hist, box: Math.min(box + 1, INTERVALS.length - 1), due: addDays(today, INTERVALS[box]) };
 }
+
+/**
+ * Saran "siap Hafal": minimal 3 kali benar berturut-turut dan sudah di kotak ≥ 4 (jarak ≥ 14 hari),
+ * artinya pernah diingat setelah jeda seminggu. Hanya saran: status tidak pernah diubah otomatis.
+ */
+export const readyToMaster = (v: Pick<VocabItem, 'box' | 'streak'>) => (v.streak ?? 0) >= 3 && v.box >= 3;
+
+/** Sering salah: minimal 2 kali lupa dan lupa ≥ ingat. */
+export const struggling = (v: Pick<VocabItem, 'ok' | 'bad'>) => (v.bad ?? 0) >= 2 && (v.bad ?? 0) >= (v.ok ?? 0);
 
 export const isDue = (item: Pick<VocabItem, 'due'>, today: string) => item.due <= today;
 
@@ -87,11 +106,17 @@ export function studyDeck(items: VocabItem[], today: string): { cards: VocabItem
 }
 
 /** Cari (hanzi, pinyin tanpa nada, arti) + saring status penguasaan. */
-export function filterVocab(items: VocabItem[], query: string, mastery: Mastery | 'all', marks: Marks): VocabItem[] {
+export type VocabFilter = Mastery | 'all' | 'sulit' | 'siap';
+
+export function filterVocab(items: VocabItem[], query: string, mastery: VocabFilter, marks: Marks): VocabItem[] {
   const q = query.trim().toLowerCase();
   const qp = normalizePinyin(q);
   return items.filter((v) => {
-    if (mastery !== 'all' && masteryOf(marks, v.hz) !== mastery) return false;
+    if (mastery === 'sulit') {
+      if (!struggling(v)) return false;
+    } else if (mastery === 'siap') {
+      if (!readyToMaster(v) || masteryOf(marks, v.hz) === 'hafal') return false;
+    } else if (mastery !== 'all' && masteryOf(marks, v.hz) !== mastery) return false;
     if (!q) return true;
     return v.hz.includes(q) || v.tr.toLowerCase().includes(q) || (!!qp && normalizePinyin(v.py).includes(qp));
   });
@@ -101,7 +126,7 @@ const cell = (v: string | number | null) => `"${String(v ?? '').replace(/"/g, '"
 
 /** CSV untuk Anki/Excel: BOM UTF-8, kolom berkutip. */
 export function toCsv(items: VocabItem[]): string {
-  const head = ['Hanzi', 'Pinyin', 'Arti', 'Kalimat', 'Arti kalimat', 'Pelajaran', 'Detik'];
-  const rows = items.map((v) => [v.hz, v.py, v.tr, v.zh, v.ztr, v.title, v.s == null ? '' : Math.round(v.s * 10) / 10]);
+  const head = ['Hanzi', 'Pinyin', 'Arti', 'Kalimat', 'Arti kalimat', 'Pelajaran', 'Detik', 'Benar', 'Salah', 'Terakhir'];
+  const rows = items.map((v) => [v.hz, v.py, v.tr, v.zh, v.ztr, v.title, v.s == null ? '' : Math.round(v.s * 10) / 10, v.ok ?? 0, v.bad ?? 0, v.last ?? '']);
   return '﻿' + [head, ...rows].map((r) => r.map(cell).join(',')).join('\r\n');
 }

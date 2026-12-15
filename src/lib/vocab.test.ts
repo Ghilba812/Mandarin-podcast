@@ -80,11 +80,11 @@ describe('toCsv', () => {
     const csv = toCsv([item({ tr: 'pabrik "besar", luas' })]);
     expect(csv.startsWith('﻿')).toBe(true);
     const rows = csv.slice(1).split('\r\n');
-    expect(rows[0]).toBe('"Hanzi","Pinyin","Arti","Kalimat","Arti kalimat","Pelajaran","Detik"');
-    expect(rows[1]).toBe('"工厂","gōngchǎng","pabrik ""besar"", luas","工厂很干净。","Pabriknya bersih.","Pabrik","65.3"');
+    expect(rows[0]).toBe('"Hanzi","Pinyin","Arti","Kalimat","Arti kalimat","Pelajaran","Detik","Benar","Salah","Terakhir"');
+    expect(rows[1]).toBe('"工厂","gōngchǎng","pabrik ""besar"", luas","工厂很干净。","Pabriknya bersih.","Pabrik","65.3","0","0",""');
   });
   it('detik kosong untuk kalimat tanpa timestamp', () => {
-    expect(toCsv([item({ s: null })]).endsWith(',""')).toBe(true);
+    expect(toCsv([item({ s: null })]).split('\r\n')[1]).toContain('"Pabrik","","0"');
   });
 });
 
@@ -101,5 +101,25 @@ describe('filterVocab', () => {
   it('saring status', () => {
     expect(filterVocab([a, b], '', 'hafal', marks)).toEqual([b]);
     expect(filterVocab([a, b], '', 'baru', marks)).toEqual([a]);
+  });
+});
+
+describe('riwayat ulasan', () => {
+  it('menghitung benar/salah/berturut-turut dan tanggal terakhir', async () => {
+    const { review, readyToMaster, struggling } = await import('./vocab');
+    let v = { hz: '茶', box: 0, due: '2026-12-01' } as Parameters<typeof review>[0];
+    v = review(v, true, '2026-12-01');
+    v = review(v, false, '2026-12-02');
+    expect(v).toMatchObject({ ok: 1, bad: 1, streak: 0, last: '2026-12-02', box: 0 });
+    v = review(v, false, '2026-12-03');
+    expect(struggling(v)).toBe(true);
+    for (const d of ['04', '05', '08']) v = review(v, true, `2026-12-${d}`);
+    expect(v.streak).toBe(3);
+    expect(readyToMaster(v)).toBe(true); // kotak 3 (indeks), jeda 7 hari berikutnya
+    expect(struggling(v)).toBe(false);
+  });
+  it('satu kali benar tidak cukup untuk saran Hafal', async () => {
+    const { readyToMaster } = await import('./vocab');
+    expect(readyToMaster({ box: 4, streak: 1 })).toBe(false);
   });
 });

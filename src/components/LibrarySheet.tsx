@@ -3,6 +3,7 @@ import { Download, Plus, Trash2 } from 'lucide-react';
 import type { Lesson, Progress as Prog } from '@/lib/types';
 import { allProgress } from '@/lib/db';
 import { BackupPanel, downloadJson } from './BackupPanel';
+import { TodayPanel } from './TodayPanel';
 import { completion, masteredCount, pct } from '@/lib/stats';
 import { toStored } from '@/lib/lesson/parse';
 import { useApp } from '@/store/app';
@@ -96,6 +97,7 @@ export function LibrarySheet() {
           </SheetHeader>
 
           <div className="flex-1 overflow-y-auto px-5 py-4">
+            <TodayPanel lessons={lessons} progress={current ? { ...progress, [current]: curProgress } : progress} />
             <h3 className="mb-2 text-xs font-semibold text-ink-2">Pelajaran saya</h3>
             {mine.length ? (
               <ul className="flex flex-col gap-2">{mine.map(row)}</ul>

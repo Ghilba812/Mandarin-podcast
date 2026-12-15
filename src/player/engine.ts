@@ -2,7 +2,7 @@ import { getApp, useApp } from '@/store/app';
 import { getSettings, useSettings } from '@/store/settings';
 import { hasTimes } from '@/lib/lesson/parse';
 import { cancelSpeech, say, ttsRate } from '@/lib/tts';
-import { effective, isControlled, locate } from './sync';
+import { effective, lineDur, isControlled, locate } from './sync';
 import type { MediaAdapter } from './types';
 
 const TICK_MS = 100;
@@ -121,8 +121,8 @@ class PlaybackEngine {
     const { lesson, index } = getApp();
     if (!a || !lesson) return;
     const set = getSettings();
-    const eff = effective(set);
     const line = lesson.lines[index];
+    const eff = effective(set, lineDur(line, set.rate));
     if (set.loop || this.repLeft > 0) {
       if (!set.loop) this.repLeft--;
       this.coolUntil = Date.now() + 500;
@@ -245,8 +245,8 @@ class PlaybackEngine {
       const { lesson, index } = getApp();
       if (!lesson) return;
       const set = getSettings();
-      const eff = effective(set);
       const line = lesson.lines[index];
+      const eff = effective(set, lineDur(line, ttsRate(set.rate)));
       for (let k = 0; k < eff.rep && this.ttsRun === id; k++) {
         await say(line.zh, 'zh-CN', ttsRate(set.rate));
         if (k < eff.rep - 1) await wait(600);

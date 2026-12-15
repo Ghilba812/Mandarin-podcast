@@ -38,18 +38,18 @@ File ini dipakai untuk melanjutkan pekerjaan bila sesi terputus. Centang = seles
 - [x] Pinyin tanpa pergeseran tata letak antara Semua ↔ Kata Baru
 
 ### Fase 3 — Mesin belajar
-- [ ] Pinyin: pemecah suku kata, nada 1–4 + netral, ü/v/u:
-- [ ] Mode Wajib Nada di Tulis + umpan balik nada di mode biasa
-- [ ] Antrean "Ulangi" kalimat skor < 80%
-- [ ] Riwayat benar/salah kosakata, "sering salah", saran "siap Hafal"
-- [ ] Panel "Hari ini" (rekomendasi tindakan)
-- [ ] Mode tiru (shadowing) di Dengar
-- [ ] Bantuan tone sandhi (3-3, 一, 不) di Inspektur Kata
+- [x] Pinyin: pemecah suku kata, nada 1–4 + netral, ü/v/u:
+- [x] Mode Wajib Nada di Tulis + umpan balik nada di mode biasa
+- [x] Antrean "Ulangi" kalimat skor < 80%
+- [x] Riwayat benar/salah kosakata, "sering salah", saran "siap Hafal"
+- [x] Panel "Hari ini" (rekomendasi tindakan)
+- [x] Mode tiru (shadowing) di Dengar
+- [x] Bantuan tone sandhi (3-3, 一, 不) di Inspektur Kata
 
 ### Fase 3b — Konten
-- [ ] Editor sinkron: tap-to-sync, ±0,1 dtk per kalimat, undo/redo, validasi
-- [ ] Impor JSON dengan pratinjau + laporan masalah
-- [ ] Deteksi aksara tradisional vs sederhana
+- [x] Editor sinkron: tap-to-sync, ±0,1 dtk per kalimat, undo/redo, validasi
+- [x] Impor JSON dengan pratinjau + laporan masalah
+- [x] Deteksi aksara tradisional vs sederhana
 
 ### Fase 4 — PWA & performa
 - [ ] Media Session API

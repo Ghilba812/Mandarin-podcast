@@ -43,6 +43,8 @@ interface AppState {
   checked: boolean;
   feedback: GradeResult | null;
   hint: number;
+  /** Mode Tulis: sedang mengerjakan antrean ulang (kalimat < 80%). */
+  retry: boolean;
   picked: WordPick | null;
   /** Sumber suara yang sedang dipakai untuk pelajaran ini. */
   src: SourceType;
@@ -71,6 +73,7 @@ interface AppState {
   setPlaying: (v: boolean) => void;
   setChecked: (v: boolean, feedback?: GradeResult | null) => void;
   setHint: (n: number) => void;
+  setRetry: (v: boolean) => void;
   saveScore: (i: number, score: number) => void;
   clearScore: (i: number) => void;
   pick: (p: WordPick | null) => void;
@@ -115,6 +118,7 @@ export const useApp = create<AppState>()((set, get) => ({
   checked: false,
   feedback: null,
   hint: 0,
+  retry: false,
   picked: null,
   src: 'tts',
   ytUrl: '',
@@ -159,6 +163,7 @@ export const useApp = create<AppState>()((set, get) => ({
       checked: false,
       feedback: null,
       hint: 0,
+      retry: false,
       picked: null,
       src: lesson.source.type,
       ytUrl,
@@ -180,6 +185,7 @@ export const useApp = create<AppState>()((set, get) => ({
   setPlaying: (playing) => set({ playing }),
   setChecked: (checked, feedback = null) => set({ checked, feedback }),
   setHint: (hint) => set({ hint }),
+  setRetry: (retry) => set({ retry }),
 
   saveScore(i, score) {
     const { lesson, progress } = get();

@@ -1,5 +1,7 @@
 import { BookmarkCheck, BookmarkPlus, Play, Volume2 } from 'lucide-react';
 import { MASTERY, masteryOf, type Mastery } from '@/lib/mastery';
+import { RULE_TEXT, wordSandhi } from '@/lib/sandhi';
+import { readyToMaster } from '@/lib/vocab';
 import { formatClock } from '@/lib/text';
 import { engine } from '@/player/engine';
 import { useApp } from '@/store/app';
@@ -12,6 +14,7 @@ export function Inspector() {
   const lesson = useApp((s) => s.lesson);
   const marks = useApp((s) => s.marks);
   const saved = useApp((s) => !!s.picked && s.vocab.some((v) => v.hz === s.picked!.word[0]));
+  const vocab = useApp((s) => s.vocab);
 
   if (!picked || !lesson)
     return (
@@ -33,6 +36,10 @@ export function Inspector() {
   const line = lesson.lines[picked.line];
   const count = lesson.lines.reduce((n, l) => n + l.w.filter((w) => w[0] === hz).length, 0);
   const app = useApp.getState();
+  const k = line ? line.w.findIndex((w) => w === picked.word || (w[0] === hz && w[1] === py)) : -1;
+  const sd = line && k >= 0 ? wordSandhi(line.w.map((w) => [w[0], w[1] ?? ''] as [string, string]), k) : null;
+  const item = vocab.find((v) => v.hz === hz);
+  const ready = !!item && readyToMaster(item) && m !== 'hafal';
 
   return (
     <section aria-label={`Inspektur Kata: ${hz}`} className="rounded-xl border border-hairline bg-surface p-5">
@@ -40,6 +47,11 @@ export function Inspector() {
         <div className="min-w-0">
           <div key={`${hz}-${m}`} className="pop font-zh text-[44px] leading-[1.15] font-semibold">{hz}</div>
           <div className="mt-1 text-[15px] font-semibold text-accent-ink">{py}</div>
+          {sd && (
+            <div className="mt-1 text-xs text-ink-2" title={sd.hints.map((h) => RULE_TEXT[h.rule]).join('; ')}>
+              Diucapkan <span className="font-semibold text-ink">{sd.read}</span> · {RULE_TEXT[sd.hints[0].rule]}
+            </div>
+          )}
         </div>
         <Button variant="outline" size="icon" onClick={() => engine.speak(hz, 0.7)} aria-label={`Lafalkan ${hz}`} title="Lafalkan">
           <Volume2 />
@@ -64,6 +76,19 @@ export function Inspector() {
           className="flex w-full [&>*]:flex-1"
         />
         <p className="mt-2 text-xs text-ink-2">Berlaku untuk semua kemunculan kata ini · {count}× di pelajaran ini</p>
+        {item && (item.ok || item.bad) ? (
+          <p className="num mt-1 text-xs text-ink-2">
+            Ulasan: {item.ok ?? 0} ingat · {item.bad ?? 0} lupa{item.last && ` · terakhir ${item.last}`}
+          </p>
+        ) : null}
+        {ready && (
+          <div className="mt-2 flex items-center justify-between gap-2 rounded-md bg-subtle px-3 py-2 text-xs">
+            <span>Diingat {item!.streak}× berturut-turut setelah jeda panjang. Tandai Hafal?</span>
+            <Button size="xs" variant="outline" onClick={() => void app.setMastery(hz, 'hafal')}>
+              Tandai Hafal
+            </Button>
+          </div>
+        )}
       </div>
 
       <Button

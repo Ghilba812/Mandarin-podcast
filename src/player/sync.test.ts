@@ -39,8 +39,22 @@ describe('isControlled', () => {
 describe('effective', () => {
   const s = { mode: 'dengar', rep: 3, gap: 2, pauseEach: true, sayTr: true, loop: false };
   it('Dengar: ulang, jeda, bacakan arti; tidak berhenti', () =>
-    expect(effective(s)).toEqual({ rep: 3, gap: 2, sayTr: true, stop: false, loop: false }));
+    expect(effective(s)).toEqual({ rep: 3, gap: 2, shadow: false, sayTr: true, stop: false, loop: false }));
   it('Baca: hanya berhenti tiap kalimat', () =>
-    expect(effective({ ...s, mode: 'baca' })).toEqual({ rep: 1, gap: 0, sayTr: false, stop: true, loop: false }));
+    expect(effective({ ...s, mode: 'baca' })).toEqual({ rep: 1, gap: 0, shadow: false, sayTr: false, stop: true, loop: false }));
   it('Tulis: selalu berhenti', () => expect(effective({ ...s, mode: 'tulis', pauseEach: false }).stop).toBe(true));
+});
+
+describe('shadowing', () => {
+  it('Dengar + shadow: jeda = 1,2 × durasi kalimat (min 1 dtk), engine mengendalikan', async () => {
+    const { effective, isControlled, lineDur } = await import('./sync');
+    const s = { mode: 'dengar', rep: 1, gap: 0, pauseEach: false, shadow: true };
+    expect(effective(s, 2.5).gap).toBe(3);
+    expect(effective(s, 0.2).gap).toBe(1);
+    expect(effective({ ...s, gap: 5 }, 2.5).gap).toBe(5);
+    expect(isControlled(s)).toBe(true);
+    expect(effective({ ...s, mode: 'baca' }, 2.5).gap).toBe(0);
+    expect(lineDur({ s: 1, e: 3, zh: '' })).toBe(2);
+    expect(lineDur({ s: null, e: null, zh: '你好。' })).toBeCloseTo(0.6);
+  });
 });
