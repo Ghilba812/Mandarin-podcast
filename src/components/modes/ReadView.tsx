@@ -107,7 +107,7 @@ function SyncSettings({ timed }: { timed: boolean }) {
           variant="ghost"
           size={pauseEach || offset ? 'sm' : 'icon-sm'}
           aria-label={pauseEach ? 'Pengaturan sinkron (berhenti tiap kalimat aktif)' : 'Pengaturan sinkron'}
-          className={pauseEach || offset ? 'text-vermilion' : undefined}
+          className={pauseEach || offset ? 'text-accent-ink' : undefined}
         >
           <Settings2 />
           {pauseEach && <span className="max-sm:hidden">Berhenti tiap kalimat</span>}
@@ -179,7 +179,7 @@ const BlockRow = memo(function BlockRow(p: RowProps) {
           onClick={() => engine.playLine(b.from)}
           className={cn(
             'press num inline-flex h-7 items-center gap-1 rounded-md px-1.5 text-[11.5px] outline-none hover:bg-subtle focus-visible:outline-2 focus-visible:outline-vermilion',
-            p.on ? 'text-vermilion' : 'text-ink-2',
+            p.on ? 'text-accent-ink' : 'text-ink-2',
           )}
           aria-label={`Putar kalimat ${b.from + 1}${b.s != null ? ` dari ${formatClock(b.s)}` : ''}`}
         >
@@ -249,7 +249,7 @@ function BlockActions({ block: b, showTr, labels }: { block: Block; showTr: bool
         onClick={() => useApp.getState().toggleTr(b.from)}
         aria-label="Arti kalimat (T)"
         title="Arti (T)"
-        className="aria-pressed:text-vermilion"
+        className="aria-pressed:text-accent-ink"
       >
         <Languages />
         {labels && 'Arti'}

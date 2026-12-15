@@ -1,22 +1,29 @@
-import { useEffect } from 'react';
+import { lazy, Suspense, useEffect, useRef } from 'react';
 import { useApp } from '@/store/app';
 import { useSettings } from '@/store/settings';
 import { useShortcuts } from '@/hooks/useShortcuts';
+import { useTheme } from '@/hooks/useTheme';
 import { AppBar } from '@/components/AppBar';
 import { Companion } from '@/components/Companion';
 import { Dock } from '@/components/Dock';
 import { HoverTip } from '@/components/Tooltip';
 import { Toast } from '@/components/Toast';
-import { LibrarySheet } from '@/components/LibrarySheet';
-import { ImportDialog } from '@/components/ImportDialog';
-import { VocabDialog } from '@/components/VocabDialog';
+
 import { ReadView } from '@/components/modes/ReadView';
 import { ListenView } from '@/components/modes/ListenView';
 import { WriteView } from '@/components/modes/WriteView';
 
+// Panel yang jarang dibuka dimuat saat pertama kali dibutuhkan.
+const LibrarySheet = lazy(() => import('@/components/LibrarySheet').then((m) => ({ default: m.LibrarySheet })));
+const ImportDialog = lazy(() => import('@/components/ImportDialog').then((m) => ({ default: m.ImportDialog })));
+const VocabDialog = lazy(() => import('@/components/VocabDialog').then((m) => ({ default: m.VocabDialog })));
+
 export function App() {
   const lesson = useApp((s) => s.lesson);
   const mode = useSettings((s) => s.mode);
+  const panel = useApp((s) => s.panel);
+  /** Panel yang pernah dibuka tetap terpasang agar animasi tutupnya jalan. */
+  const seen = useRef<Record<string, boolean>>({}).current;
 
   useEffect(() => {
     void (async () => {
@@ -28,12 +35,14 @@ export function App() {
   }, []);
 
   useShortcuts();
+  useTheme();
+  if (panel) seen[panel] = true;
 
   return (
     <div className="min-h-dvh bg-ground text-ink">
       <a
         href="#main"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[60] focus:rounded-md focus:bg-ink focus:px-3 focus:py-2 focus:text-white"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[60] focus:rounded-md focus:bg-inverse focus:px-3 focus:py-2 focus:text-inverse-ink"
       >
         Lompat ke transkrip
       </a>
@@ -55,9 +64,11 @@ export function App() {
       <Dock />
       <HoverTip />
       <Toast />
-      <LibrarySheet />
-      <ImportDialog />
-      <VocabDialog />
+      <Suspense fallback={null}>
+        {(panel === 'library' || seen.library) && <LibrarySheet />}
+        {(panel === 'import' || seen.import) && <ImportDialog />}
+        {(panel === 'vocab' || seen.vocab) && <VocabDialog />}
+      </Suspense>
     </div>
   );
 }

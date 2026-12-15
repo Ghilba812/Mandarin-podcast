@@ -5,6 +5,8 @@
 @import "@fontsource-variable/noto-serif-sc";
 @import "@fontsource-variable/jetbrains-mono";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 /* ── Token DESIGN.md ─────────────────────────────────────────────── */
 :root {
   color-scheme: light;
@@ -20,7 +22,20 @@
   --ok: #15803d;
   --bad: #d93829;
   --learn-bg: #fef3c7;
+  --learn-bg-hover: #fde68a;
   --learn-ink: #92400e;
+  /* teks/ikon merah (kontras ≥ 4,5:1 di latar); --accent-primary untuk isian tombol */
+  --accent-ink: #c4301f;
+  --on-accent: #ffffff;
+  --bad-bg: #fdeceb;
+  /* lapisan terbalik: tooltip, toast, kata terpilih */
+  --inverse-bg: #111111;
+  --inverse-ink: #ffffff;
+  --inverse-ink-2: #c9c6bd;
+  --inverse-accent: #f5b3a9;
+  --scrim: rgb(17 17 17 / 0.32);
+  --shadow-color: 17 17 17;
+  --media-bg: #000000;
 
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --dur: 180ms;
@@ -49,6 +64,32 @@
   --radius: 8px;
 }
 
+/* Warm Ink Night — tema gelap berlatar arang hangat */
+.dark {
+  color-scheme: dark;
+  --bg-ground: #121110;
+  --bg-surface: #1b1a18;
+  --bg-subtle: #252320;
+  --ink-primary: #ece9e2;
+  --ink-secondary: #a39f96;
+  --border-hairline: #2e2c28;
+  --accent-primary: #d93829;
+  --accent-press: #c4301f;
+  --accent-ink: #f06a55;
+  --ok: #5fbf7f;
+  --bad: #f06a55;
+  --bad-bg: #3a1a15;
+  --learn-bg: #33270f;
+  --learn-bg-hover: #45351a;
+  --learn-ink: #f5c46b;
+  --inverse-bg: #ece9e2;
+  --inverse-ink: #121110;
+  --inverse-ink-2: #55524b;
+  --inverse-accent: #b92d20;
+  --scrim: rgb(0 0 0 / 0.55);
+  --shadow-color: 0 0 0;
+}
+
 @theme inline {
   --font-sans: 'Plus Jakarta Sans Variable', ui-sans-serif, system-ui, sans-serif;
   --font-heading: var(--font-sans);
@@ -62,6 +103,12 @@
   --color-ink-2: var(--ink-secondary);
   --color-hairline: var(--border-hairline);
   --color-vermilion: var(--accent-primary);
+  --color-accent-ink: var(--accent-ink);
+  --color-on-accent: var(--on-accent);
+  --color-bad-bg: var(--bad-bg);
+  --color-inverse: var(--inverse-bg);
+  --color-inverse-ink: var(--inverse-ink);
+  --color-inverse-ink-2: var(--inverse-ink-2);
   --color-ok: var(--ok);
   --color-bad: var(--bad);
   --color-learn: var(--learn-bg);
@@ -138,9 +185,9 @@
 .w[data-m='belajar'] { background: var(--learn-bg); color: var(--learn-ink); }
 .w[data-m='belajar'] rt { color: var(--learn-ink); }
 .w:hover { background: var(--bg-subtle); }
-.w[data-m='belajar']:hover { background: #fde68a; }
-.w.w.on, .w.w.on:hover { background: var(--ink-primary); color: #fff; text-decoration-color: transparent; }
-.w.w.on rt { color: #fff; }
+.w[data-m='belajar']:hover { background: var(--learn-bg-hover); }
+.w.w.on, .w.w.on:hover { background: var(--inverse-bg); color: var(--inverse-ink); text-decoration-color: transparent; }
+.w.w.on rt { color: var(--inverse-ink); }
 .w:focus { outline: none; }
 
 /* sorot kalimat aktif dalam paragraf */
@@ -154,14 +201,14 @@
 /* ── Lapisan mengambang ─────────────────────────────────────────── */
 .hover-tip {
   position: fixed; z-index: 70; pointer-events: none; left: 0; top: 0;
-  background: var(--ink-primary); color: #fff; border-radius: 8px; padding: 8px 12px; max-width: 280px;
-  box-shadow: 0 8px 24px rgb(17 17 17 / 0.18);
+  background: var(--inverse-bg); color: var(--inverse-ink); border-radius: 8px; padding: 8px 12px; max-width: 280px;
+  box-shadow: 0 8px 24px rgb(var(--shadow-color) / 0.18);
   animation: tip-in 120ms var(--ease-out);
 }
 @keyframes tip-in { from { opacity: 0; transform: translateY(2px); } }
 
 /* Pemutar video: tetap terpasang saat disembunyikan (audio jalan terus). */
-.media-mount { position: relative; aspect-ratio: 16 / 9; background: #000; border-radius: 8px; overflow: hidden; }
+.media-mount { position: relative; aspect-ratio: 16 / 9; background: var(--media-bg); border-radius: 8px; overflow: hidden; }
 .media-mount.collapsed { position: fixed; width: 1px; height: 1px; aspect-ratio: auto; opacity: 0; pointer-events: none; left: 0; bottom: 0; }
 .media-mount iframe, .media-mount > div, .media-mount video { position: absolute; inset: 0; width: 100%; height: 100%; }
 

@@ -17,3 +17,10 @@ describe('migrateSettings', () => {
     expect(migrateSettings(v2, 2)).toBe(v2);
   });
 });
+
+describe('pickSettings (pulihkan dari cadangan)', () => {
+  it('hanya kunci dikenal dengan tipe sama', async () => {
+    const { pickSettings } = await import('./settings');
+    expect(pickSettings({ rate: 0.9, theme: 'dark', pinyin: 5, hacker: true, last: 'L1' })).toEqual({ rate: 0.9, theme: 'dark', last: 'L1' });
+  });
+});

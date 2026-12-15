@@ -100,7 +100,7 @@ function MediaState() {
         : 'Video disembunyikan; suara tetap diputar.';
   return (
     <div className="flex items-center gap-3 rounded-lg bg-subtle px-4 py-3">
-      <Icon className={playing ? 'size-5 text-vermilion' : 'size-5 text-ink-2'} aria-hidden />
+      <Icon className={playing ? 'size-5 text-accent-ink' : 'size-5 text-ink-2'} aria-hidden />
       <p className="text-[13px] text-ink-2">{text}</p>
     </div>
   );

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { extractJson, finishLines, isTimed, LessonError, mergeLesson, normalizeLesson } from './parse';
+import { extractJson, finishLines, isTimed, LessonError, mergeLesson } from './parse';
+import { normalizeLesson } from './validate';
 import { BUILTIN_LESSONS } from './builtin';
 import type { Lesson } from '../types';
 

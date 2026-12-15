@@ -39,7 +39,7 @@ export function Inspector() {
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <div className="font-zh text-[44px] leading-[1.15] font-semibold">{hz}</div>
-          <div className="mt-1 text-[15px] font-semibold text-vermilion">{py}</div>
+          <div className="mt-1 text-[15px] font-semibold text-accent-ink">{py}</div>
         </div>
         <Button variant="outline" size="icon" onClick={() => engine.speak(hz, 0.7)} aria-label={`Lafalkan ${hz}`} title="Lafalkan">
           <Volume2 />

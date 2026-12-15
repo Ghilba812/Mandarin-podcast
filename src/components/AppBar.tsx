@@ -1,4 +1,4 @@
-import { BookMarked, Library, PanelRight, Plus, Type } from 'lucide-react';
+import { BookMarked, Library, Moon, PanelRight, Plus, Sun, Type } from 'lucide-react';
 import type { Mode } from '@/lib/types';
 import { PINYIN_MODES, type PinyinMode } from '@/lib/mastery';
 import { completion, pct } from '@/lib/stats';
@@ -6,7 +6,7 @@ import { dueCount } from '@/lib/vocab';
 import { today } from '@/lib/text';
 import { engine } from '@/player/engine';
 import { useApp } from '@/store/app';
-import { useSettings } from '@/store/settings';
+import { useSettings, type Theme } from '@/store/settings';
 import { Button } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Segmented } from './Segmented';
@@ -84,6 +84,7 @@ export function AppBar() {
               />
             </PopoverContent>
           </Popover>
+          <ThemeButton />
           <Button variant="outline" size="sm" className="h-10" onClick={() => open('vocab')} aria-label={`Kosakata, ${due} jatuh tempo hari ini`}>
             <BookMarked />
             <span className="hidden sm:inline">Kosakata</span>
@@ -116,5 +117,31 @@ export function AppBar() {
         <Segmented label="Mode belajar" value={mode} onChange={setMode} options={MODES} className="flex w-full [&>*]:flex-1" />
       </div>
     </header>
+  );
+}
+
+const THEMES: { value: Theme; label: string }[] = [
+  { value: 'light', label: 'Terang' },
+  { value: 'dark', label: 'Gelap' },
+  { value: 'system', label: 'Sistem' },
+];
+
+/** Pilihan tema: Terang, Gelap (Warm Ink Night), atau ikut sistem. */
+function ThemeButton() {
+  const theme = useSettings((s) => s.theme);
+  const update = useSettings((s) => s.update);
+  return (
+    <Popover>
+      <PopoverTrigger asChild>
+        <Button variant="ghost" size="icon" aria-label="Tema tampilan">
+          <Sun className="dark:hidden" />
+          <Moon className="hidden dark:block" />
+        </Button>
+      </PopoverTrigger>
+      <PopoverContent align="end" className="w-auto p-3">
+        <div className="mb-2 text-xs font-semibold text-ink-2">Tema</div>
+        <Segmented label="Tema" size="sm" value={theme} onChange={(v: Theme) => update({ theme: v })} options={THEMES} />
+      </PopoverContent>
+    </Popover>
   );
 }

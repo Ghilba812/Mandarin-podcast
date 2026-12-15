@@ -75,7 +75,7 @@ export function ListenView({ lesson }: { lesson: Lesson }) {
             variant="ghost"
             onClick={() => s.update({ listenTr: !s.listenTr })}
             aria-pressed={s.listenTr}
-            className="aria-pressed:text-vermilion"
+            className="aria-pressed:text-accent-ink"
           >
             <Languages /> Arti
           </Button>

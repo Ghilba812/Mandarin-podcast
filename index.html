@@ -2,14 +2,20 @@
 <html lang="id">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#d97706" />
-    <title>Teh Sore Player</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&family=Outfit:wght@500;700;800&family=Noto+Sans:wght@400;600&display=swap"
-      rel="stylesheet"
-    />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
+    <meta name="theme-color" content="#faf9f6" />
+    <meta name="description" content="Belajar Mandarin dari video dan podcast dengan transkrip tersinkron. Semua data tersimpan di browser." />
+    <title>Teh Sore</title>
+    <script>
+      // Pasang tema sebelum render pertama agar tidak berkedip.
+      try {
+        var t = (JSON.parse(localStorage.getItem('tehsore-settings') || '{}').state || {}).theme || 'system';
+        if (t === 'dark' || (t === 'system' && matchMedia('(prefers-color-scheme: dark)').matches)) {
+          document.documentElement.classList.add('dark');
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#121110');
+        }
+      } catch (e) {}
+    </script>
   </head>
   <body>
     <div id="root"></div>

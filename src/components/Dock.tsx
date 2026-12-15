@@ -113,7 +113,7 @@ export function Dock() {
             <Button
               variant="ghost"
               size="sm"
-              className="h-10 px-2.5 aria-pressed:bg-subtle aria-pressed:text-vermilion"
+              className="h-10 px-2.5 aria-pressed:bg-subtle aria-pressed:text-accent-ink"
               aria-pressed={loop}
               onClick={() => update({ loop: !loop })}
               title="Ulang kalimat aktif terus"
@@ -125,7 +125,7 @@ export function Dock() {
             <Button
               variant="ghost"
               size="sm"
-              className="h-10 px-2.5 aria-pressed:bg-subtle aria-pressed:text-vermilion"
+              className="h-10 px-2.5 aria-pressed:bg-subtle aria-pressed:text-accent-ink"
               aria-pressed={autoScroll}
               onClick={() => update({ autoScroll: !autoScroll })}
               title="Gulir otomatis ke kalimat yang diputar"

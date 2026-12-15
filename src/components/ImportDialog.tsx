@@ -147,7 +147,7 @@ function JsonTab({ onDone }: { onDone: () => void }) {
       </label>
 
       {error && (
-        <p role="alert" className="rounded-md bg-[#fdeceb] px-3 py-2 text-[13px] whitespace-pre-line text-bad">
+        <p role="alert" className="rounded-md bg-bad-bg px-3 py-2 text-[13px] whitespace-pre-line text-bad">
           {error}
         </p>
       )}
@@ -233,7 +233,7 @@ function FileTab({ title, onDone }: { title?: string; onDone: () => void }) {
         }}
         className={
           'flex cursor-pointer flex-col items-center gap-2 rounded-lg border border-dashed px-6 py-10 text-center transition-colors ' +
-          (drag ? 'border-vermilion bg-[#fdeceb]' : 'border-hairline bg-subtle hover:border-ink-2')
+          (drag ? 'border-vermilion bg-bad-bg' : 'border-hairline bg-subtle hover:border-ink-2')
         }
       >
         <Upload className="size-5 text-ink-2" aria-hidden />

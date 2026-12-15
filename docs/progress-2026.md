@@ -16,15 +16,20 @@ File ini dipakai untuk melanjutkan pekerjaan bila sesi terputus. Centang = seles
 - **Tanpa konversi otomatis tradisional ↔ sederhana.** Hanya deteksi dan peringatan.
 - Status kata manual (Baru/Belajar/Hafal) tidak diubah otomatis oleh hasil ulasan; aplikasi hanya **menyarankan** "siap Hafal" berdasarkan riwayat.
 
+## Hasil terukur
+
+- Fase 1: bundel awal 569.955 → 438.391 B raw (178 → 145 KB gzip). zod dipindah ke chunk impor (`validate.ts`, 86 KB raw).
+  react-dom sendiri ±180 KB raw, jadi target "< 250 KB" hanya realistis bila diukur gzip (145 KB ✓), bukan raw.
+
 ## Daftar kerja
 
 ### Fase 1 — Fondasi
-- [ ] Code-splitting dialog (Pustaka, Impor, Bank Kata, Editor Sinkron)
-- [ ] `navigator.storage.persist()` + estimate di Pustaka, pengingat cadangan
-- [ ] Cadangan mencakup pengaturan; pemulihan dengan pratinjau + pilihan gabung/ganti
-- [ ] Test migrasi & cadangan IndexedDB (fake-indexeddb)
-- [ ] Migrasi sekali jalan: kata di Bank Kata tanpa status → Belajar (dengan pemberitahuan)
-- [ ] Mode gelap "Warm Ink Night" + pilihan Terang/Gelap/Sistem
+- [x] Code-splitting dialog (Pustaka, Impor, Bank Kata, Editor Sinkron)
+- [x] `navigator.storage.persist()` + estimate di Pustaka, pengingat cadangan
+- [x] Cadangan mencakup pengaturan; pemulihan dengan pratinjau + pilihan gabung/ganti
+- [x] Test migrasi & cadangan IndexedDB (fake-indexeddb)
+- [x] Migrasi sekali jalan: kata di Bank Kata tanpa status → Belajar (dengan pemberitahuan)
+- [x] Mode gelap "Warm Ink Night" + pilihan Terang/Gelap/Sistem
 
 ### Fase 2 — Pengalaman
 - [ ] HP: Inspektur Kata jadi bottom sheet di atas dock (tidak menutupi dock)

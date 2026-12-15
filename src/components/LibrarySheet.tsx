@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
-import { Download, FileUp, Plus, Trash2 } from 'lucide-react';
+import { Download, Plus, Trash2 } from 'lucide-react';
 import type { Lesson, Progress as Prog } from '@/lib/types';
-import { allProgress, exportBackup } from '@/lib/db';
+import { allProgress } from '@/lib/db';
+import { BackupPanel, downloadJson } from './BackupPanel';
 import { completion, masteredCount, pct } from '@/lib/stats';
 import { toStored } from '@/lib/lesson/parse';
 import { useApp } from '@/store/app';
@@ -21,16 +22,6 @@ import {
 import { cn } from '@/lib/utils';
 
 const TYPE = { youtube: 'YouTube', file: 'Lokal', tts: 'TTS' } as const;
-
-function download(name: string, data: unknown) {
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 1)], { type: 'application/json' }));
-  a.download = name;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
-}
 
 const slug = (s: string) => s.replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '').slice(0, 40) || 'pelajaran';
 
@@ -52,15 +43,6 @@ export function LibrarySheet() {
   const builtin = lessons.filter((l) => l.builtin);
   const close = () => app.openPanel(null);
 
-  const restore = async (f: File | undefined) => {
-    if (!f) return;
-    try {
-      app.notify(await app.restoreBackup(await f.text()));
-    } catch (e) {
-      app.notify((e as Error).message);
-    }
-  };
-
   const row = (l: Lesson) => {
     const p = l.id === current ? curProgress : progress[l.id];
     const done = completion(p, l.lines.length);
@@ -81,7 +63,7 @@ export function LibrarySheet() {
               <span className="rounded-full bg-subtle px-2 py-0.5 font-semibold text-ink">{TYPE[l.source.type]}</span>
               <span className="num">{l.lines.length} kalimat</span>
               {l.level && <span>{l.level}</span>}
-              {l.id === current && <span className="font-semibold text-vermilion">Sedang dibuka</span>}
+              {l.id === current && <span className="font-semibold text-accent-ink">Sedang dibuka</span>}
             </span>
             <span className="mt-3 flex items-center gap-3">
               <Progress value={done * 100} className="h-1 flex-1" aria-label={`Progres ${pct(done)}`} />
@@ -90,7 +72,7 @@ export function LibrarySheet() {
             {m > 0 && <span className="num mt-1 block text-xs text-ok">{m} kalimat dikuasai di Tulis</span>}
           </button>
           <div className="flex flex-col gap-1">
-            <Button variant="ghost" size="icon-sm" aria-label={`Unduh JSON ${l.title}`} title="Unduh JSON" onClick={() => download(`${slug(l.title)}.json`, toStored(l))}>
+            <Button variant="ghost" size="icon-sm" aria-label={`Unduh JSON ${l.title}`} title="Unduh JSON" onClick={() => downloadJson(`${slug(l.title)}.json`, toStored(l))}>
               <Download />
             </Button>
             {!l.builtin && (
@@ -132,25 +114,7 @@ export function LibrarySheet() {
             <ul className="flex flex-col gap-2">{builtin.map(row)}</ul>
           </div>
 
-          <div className="border-t border-hairline px-5 py-4">
-            <div className="flex flex-wrap gap-2">
-              <Button variant="outline" size="sm" onClick={async () => {
-                const b = await exportBackup();
-                download(`teh-sore-cadangan-${b.date}.json`, b);
-              }}>
-                <Download /> Ekspor cadangan
-              </Button>
-              <Button variant="outline" size="sm" asChild>
-                <label>
-                  <FileUp /> Pulihkan cadangan
-                  <input type="file" accept=".json,application/json" hidden onChange={(e) => restore(e.target.files?.[0])} />
-                </label>
-              </Button>
-            </div>
-            <p className="mt-2 text-xs text-pretty text-ink-2">
-              Cadangan berisi pelajaran, progres, bank kata, dan status kata. File audio/video tidak ikut.
-            </p>
-          </div>
+          <BackupPanel open={open} />
         </SheetContent>
       </Sheet>
 

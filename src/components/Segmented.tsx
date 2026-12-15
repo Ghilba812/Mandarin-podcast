@@ -18,7 +18,6 @@ export function Segmented<T extends string>({
   options,
   label,
   size = 'md',
-  tone = 'light',
   className,
 }: {
   value: T;
@@ -26,7 +25,6 @@ export function Segmented<T extends string>({
   options: SegOption<T>[];
   label: string;
   size?: 'sm' | 'md';
-  tone?: 'light' | 'dark';
   className?: string;
 }) {
   return (
@@ -37,7 +35,7 @@ export function Segmented<T extends string>({
       aria-label={label}
       className={cn(
         'inline-flex items-center gap-0.5 rounded-lg p-1',
-        tone === 'light' ? 'bg-subtle' : 'bg-[#1d1d1b]',
+        'bg-subtle',
         className,
       )}
     >
@@ -52,9 +50,7 @@ export function Segmented<T extends string>({
             'press inline-flex items-center justify-center gap-1.5 rounded-md font-semibold whitespace-nowrap outline-none disabled:opacity-40',
             'focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-vermilion',
             size === 'md' ? 'h-8 px-3 text-[13px]' : 'h-7 px-2.5 text-xs',
-            tone === 'light'
-              ? 'text-ink-2 hover:text-ink data-[state=on]:bg-surface data-[state=on]:text-ink data-[state=on]:shadow-[0_1px_2px_rgb(17_17_17/0.1)]'
-              : 'text-[#b9b6ad] hover:text-white data-[state=on]:bg-[#3a3936] data-[state=on]:text-white',
+            'text-ink-2 hover:text-ink data-[state=on]:bg-surface data-[state=on]:text-ink data-[state=on]:shadow-[0_1px_2px_rgb(var(--shadow-color)/0.1)]',
           )}
         >
           {o.label}

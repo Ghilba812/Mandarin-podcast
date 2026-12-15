@@ -33,7 +33,19 @@ export interface Settings {
   offset: number;
   /** Pelajaran terakhir yang dibuka. */
   last: string;
+  /** Tema: terang, gelap ("Warm Ink Night"), atau ikut sistem. */
+  theme: Theme;
+  /** Tanggal (YYYY-MM-DD) cadangan terakhir diekspor; '' = belum pernah. */
+  lastBackup: string;
+  /** Mode Tulis: nada pinyin wajib benar. */
+  toneStrict: boolean;
+  /** Mode Dengar: jeda tiru otomatis sepanjang kalimat (shadowing). */
+  shadow: boolean;
+  /** Migrasi sekali jalan: kata di Bank Kata tanpa status → Belajar. */
+  marksMigrated: boolean;
 }
+
+export type Theme = 'light' | 'dark' | 'system';
 
 export const DEFAULT_SETTINGS: Settings = {
   rate: 1,
@@ -53,6 +65,11 @@ export const DEFAULT_SETTINGS: Settings = {
   mode: 'baca',
   offset: 0,
   last: 'B0',
+  theme: 'system',
+  lastBackup: '',
+  toneStrict: false,
+  shadow: false,
+  marksMigrated: false,
 };
 
 interface SettingsStore extends Settings {
@@ -84,3 +101,23 @@ export const useSettings = create<SettingsStore>()(
 );
 
 export const getSettings = () => useSettings.getState();
+
+/** Pengaturan yang ikut cadangan (tanpa fungsi). */
+export function settingsSnapshot(): Record<string, unknown> {
+  const { update: _u, ...rest } = useSettings.getState();
+  return rest;
+}
+
+/** Terapkan pengaturan dari cadangan: hanya kunci yang dikenal dan bertipe sama. */
+export function pickSettings(raw: Record<string, unknown>): Partial<Settings> {
+  const out: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(raw)) {
+    const def = (DEFAULT_SETTINGS as unknown as Record<string, unknown>)[k];
+    if (def !== undefined && typeof def === typeof v) out[k] = v;
+  }
+  return out as Partial<Settings>;
+}
+
+export function restoreSettings(raw: Record<string, unknown>) {
+  useSettings.getState().update(pickSettings(raw));
+}

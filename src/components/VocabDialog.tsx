@@ -173,7 +173,7 @@ function Review() {
         </span>
         {flip ? (
           <span className="mt-2 flex flex-col items-center gap-1 border-t border-hairline pt-4">
-            <span className="text-[18px] font-semibold text-vermilion">{c.py}</span>
+            <span className="text-[18px] font-semibold text-accent-ink">{c.py}</span>
             <span className="text-[16px] text-pretty">{c.tr || '—'}</span>
             {c.ztr && <span className="mt-1 text-[13px] text-pretty text-ink-2">{c.ztr}</span>}
           </span>
@@ -290,7 +290,7 @@ function AllWords() {
                 <tr key={v.hz} className="border-b border-hairline last:border-0">
                   <td className="px-3 py-2.5 align-top">
                     <div className="font-zh text-[18px] leading-tight">{v.hz}</div>
-                    <div className="text-xs font-semibold text-vermilion">{v.py}</div>
+                    <div className="text-xs font-semibold text-accent-ink">{v.py}</div>
                     <div className="mt-0.5 text-xs text-ink-2 sm:hidden">{v.tr}</div>
                   </td>
                   <td className="hidden px-3 py-2.5 align-top text-pretty sm:table-cell">
@@ -310,7 +310,7 @@ function AllWords() {
                     <span
                       className={cn(
                         'inline-block rounded-full px-2 py-0.5 text-xs font-semibold',
-                        st === 'baru' && 'bg-[#fdeceb] text-bad',
+                        st === 'baru' && 'bg-bad-bg text-bad',
                         st === 'belajar' && 'bg-learn text-learn-ink',
                         st === 'hafal' && 'bg-subtle text-ink',
                       )}
@@ -321,7 +321,7 @@ function AllWords() {
                   <td className="num hidden px-3 py-2.5 align-top text-xs text-ink-2 md:table-cell">
                     Kotak {v.box + 1}
                     <br />
-                    {v.due <= t ? <span className="text-vermilion">hari ini</span> : v.due}
+                    {v.due <= t ? <span className="text-accent-ink">hari ini</span> : v.due}
                   </td>
                   <td className="px-2 py-1.5 text-right align-top whitespace-nowrap">
                     <Button variant="ghost" size="icon-sm" onClick={() => engine.speak(v.hz, 0.7)} aria-label={`Lafalkan ${v.hz}`}>

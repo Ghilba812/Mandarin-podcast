@@ -11,11 +11,11 @@ import {
   finishLines,
   LessonError,
   mergeLesson,
-  normalizeLesson,
   toStored,
 } from '@/lib/lesson/parse';
 import * as store from '@/lib/db';
-import { getSettings } from './settings';
+import { summarize, type Backup, type RestoreMode } from '@/lib/backup';
+import { getSettings, restoreSettings } from './settings';
 
 /** Kata yang diklik (panel kata). */
 export interface WordPick {
@@ -75,7 +75,10 @@ interface AppState {
   clearScore: (i: number) => void;
   pick: (p: WordPick | null) => void;
   importText: (text: string, link: string, merge: boolean) => Promise<string>;
-  restoreBackup: (text: string) => Promise<string>;
+  /** Baca dan periksa file cadangan (tanpa mengubah data). */
+  readBackup: (text: string) => Backup;
+  /** Pulihkan cadangan; kembalikan ringkasan hasil. */
+  restoreBackup: (b: Backup, mode: RestoreMode, withSettings: boolean) => Promise<string>;
   setSrc: (src: SourceType) => void;
   /** Pasang video YouTube untuk pelajaran aktif. Mengembalikan pesan galat atau null. */
   loadYouTube: (url: string) => Promise<string | null>;
@@ -200,13 +203,9 @@ export const useApp = create<AppState>()((set, get) => ({
 
   async importText(text, link, merge) {
     const raw = extractJson(text);
-    if (store.isBackup(raw)) {
-      const n = await store.importBackup(raw);
-      await get().loadLibrary();
-      await get().loadVocab();
-      await get().loadMarks();
-      return `Cadangan dipulihkan: ${n} pelajaran.`;
-    }
+    if (store.isBackup(raw))
+      throw new LessonError('Ini file cadangan, bukan pelajaran. Pulihkan lewat Pustaka › Pulihkan cadangan supaya bisa dilihat dulu.');
+    const { normalizeLesson } = await import('@/lib/lesson/validate');
     const draft = normalizeLesson(raw, link);
     const same = merge ? get().lessons.find((l) => !l.builtin && l.title === draft.title) : undefined;
     let id: string;
@@ -232,14 +231,22 @@ export const useApp = create<AppState>()((set, get) => ({
     return msg;
   },
 
-  async restoreBackup(text) {
+  readBackup(text) {
     const raw = extractJson(text);
     if (!store.isBackup(raw)) throw new LessonError('File ini bukan cadangan Teh Sore.');
-    const n = await store.importBackup(raw);
+    return raw;
+  },
+
+  async restoreBackup(b, mode, withSettings) {
+    const plan = await store.importBackup(b, mode);
+    if (withSettings && b.settings) restoreSettings(b.settings);
     await get().loadLibrary();
     await get().loadVocab();
     await get().loadMarks();
-    return `Cadangan dipulihkan: ${n} pelajaran.`;
+    const cur = get().lesson?.id;
+    const still = get().lessons.find((l) => l.id === cur) ? cur : get().lessons[0]?.id;
+    if (still) await get().openLesson(still);
+    return `Cadangan ${plan.date} dipulihkan (${mode === 'replace' ? 'ganti semua' : 'gabung'}).\n${summarize(plan)}`;
   },
 
   setSrc(src) {
@@ -315,6 +322,12 @@ export const useApp = create<AppState>()((set, get) => ({
 
   async loadMarks() {
     try {
+      if (!getSettings().marksMigrated) {
+        const changed = await store.migrateVocabMarks();
+        getSettings().update({ marksMigrated: true });
+        if (changed.length)
+          get().notify(`${changed.length} kata lama di Bank Kata ditandai Belajar (sebelumnya belum punya status). Bisa diubah di Inspektur Kata.`);
+      }
       set({ marks: await store.listMastery() });
     } catch {
       /* IndexedDB tidak tersedia */

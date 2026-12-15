@@ -56,10 +56,10 @@ export function HoverTip() {
     <div className="hover-tip" ref={el} role="tooltip">
       <div className="flex items-baseline gap-2">
         <span className="font-zh text-lg leading-tight">{word[0]}</span>
-        <span className="text-[13px] font-semibold text-[#f5c9c4]">{word[1]}</span>
+        <span className="text-[13px] font-semibold text-[var(--inverse-accent)]">{word[1]}</span>
       </div>
-      <div className="text-[13px] leading-snug text-[#e9e7e1]">{word[2] || '—'}</div>
-      <div className="mt-1 text-[11px] text-[#a8a59c]">{MASTERY.find((x) => x.id === m)?.label} · klik untuk detail</div>
+      <div className="text-[13px] leading-snug text-inverse-ink">{word[2] || '—'}</div>
+      <div className="mt-1 text-[11px] text-inverse-ink-2">{MASTERY.find((x) => x.id === m)?.label} · klik untuk detail</div>
     </div>
   );
 }

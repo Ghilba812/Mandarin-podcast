@@ -10,10 +10,10 @@ const buttonVariants = cva(
       variant: {
         default: "bg-vermilion text-white hover:bg-[var(--accent-press)]",
         outline: "border-hairline bg-surface text-ink hover:bg-subtle aria-pressed:bg-ink aria-pressed:text-white aria-pressed:border-ink",
-        secondary: "bg-subtle text-ink hover:bg-[#e9e6dd]",
+        secondary: "bg-subtle text-ink hover:bg-[color-mix(in_srgb,var(--ink-primary)_8%,var(--bg-subtle))]",
         ghost: "text-ink hover:bg-subtle aria-pressed:bg-subtle aria-expanded:bg-subtle",
-        destructive: "bg-surface border-hairline text-bad hover:bg-[#fdeceb]",
-        link: "text-vermilion underline-offset-4 hover:underline",
+        destructive: "bg-surface border-hairline text-bad hover:bg-bad-bg",
+        link: "text-accent-ink underline-offset-4 hover:underline",
       },
       size: {
         default: "h-10 px-3.5",
