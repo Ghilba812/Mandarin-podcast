@@ -29,6 +29,8 @@ class PlaybackEngine {
   private ended = -1;
   private coolUntil = 0;
   private waiting = false;
+  /** Editor timestamp terbuka: engine tidak memindah kalimat/menjeda sendiri. */
+  editing = false;
   private ttsRun = 0;
   private autoplay = false;
 
@@ -90,7 +92,7 @@ class PlaybackEngine {
   private tick() {
     const { lesson, index, playing } = getApp();
     const a = this.adapter;
-    if (!a || !lesson || !timed() || this.waiting) return;
+    if (!a || !lesson || !timed() || this.waiting || this.editing) return;
     const set = getSettings();
     const t = a.time() + set.offset;
     const line = lesson.lines[index];
@@ -221,6 +223,14 @@ class PlaybackEngine {
     this.coolUntil = Date.now() + 300;
     this.ended = -1;
     a.seek(Math.max(0, t));
+  }
+
+  /** Putar/jeda media tanpa logika kalimat (editor timestamp). */
+  rawToggle() {
+    const a = this.adapter;
+    if (!a) return;
+    if (getApp().playing) a.pause();
+    else a.play();
   }
 
   /** Posisi pemutar, detik (0 bila tidak ada media). */

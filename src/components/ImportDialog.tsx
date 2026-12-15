@@ -4,6 +4,8 @@ import { GEMINI_PROMPT } from '@/lib/prompt';
 import { formatClock, youtubeId } from '@/lib/text';
 import { alignLines, parseSubtitle } from '@/lib/subtitle';
 import { useApp, type ImportTab } from '@/store/app';
+import type { ImportPreview } from '@/lib/lesson/preview';
+import { detectScript, scriptWarning } from '@/lib/script';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Switch } from '@/components/ui/switch';
@@ -71,12 +73,27 @@ function JsonTab({ onDone }: { onDone: () => void }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [copied, setCopied] = useState(false);
+  const [preview, setPreview] = useState<ImportPreview | null>(null);
   const app = useApp.getState();
 
-  const submit = async () => {
+  // Teks berubah → pratinjau lama tidak berlaku.
+  useEffect(() => setPreview(null), [text, link, merge]);
+
+  const check = async () => {
     if (!text.trim()) return setError('Tempel JSON dari Gemini atau pilih file .json dulu.');
     setBusy(true);
     setError('');
+    try {
+      setPreview(await app.previewText(text, link, merge));
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const submit = async () => {
+    setBusy(true);
     try {
       app.notify(await app.importText(text, link, merge));
       setText('');
@@ -131,7 +148,7 @@ function JsonTab({ onDone }: { onDone: () => void }) {
             <input type="file" accept=".json,.txt,application/json" hidden onChange={async (e) => setText(await e.target.files?.[0]?.text() ?? '')} />
           </label>
         </Button>
-        <span className="text-xs text-ink-2">File cadangan juga bisa dipulihkan dari sini.</span>
+        <span className="text-xs text-ink-2">File cadangan dipulihkan lewat Pustaka.</span>
       </div>
 
       <label className="grid gap-1.5">
@@ -151,9 +168,42 @@ function JsonTab({ onDone }: { onDone: () => void }) {
           {error}
         </p>
       )}
-      <Button onClick={submit} disabled={busy} className="self-end">
-        {busy ? 'Mengimpor…' : 'Impor pelajaran'}
-      </Button>
+      {preview ? (
+        <div className="rounded-lg border border-hairline bg-surface p-4" aria-live="polite">
+          <p className="text-xs font-semibold text-ink-2">Pratinjau · belum disimpan</p>
+          <p className="mt-1 text-[15px] font-semibold text-balance">{preview.title}</p>
+          <p className="num mt-1 text-[13px] text-ink-2">
+            {preview.lines} kalimat · {preview.timed} bertimestamp
+            {preview.mergeInto ? ` · digabung ke "${preview.mergeInto}"` : ' · pelajaran baru'}
+          </p>
+          {preview.warnings.length > 0 ? (
+            <ul className="mt-3 grid gap-1.5 text-[13px] text-pretty">
+              {preview.warnings.map((w, k) => (
+                <li key={k} className="rounded-md bg-learn px-3 py-1.5 text-learn-ink">
+                  {w}
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="mt-3 text-[13px] text-ok">Tidak ada masalah format yang terdeteksi.</p>
+          )}
+          <p className="mt-3 text-xs text-pretty text-ink-2">
+            Isi buatan AI belum diverifikasi: pinyin, pecahan kata, dan arti bisa keliru. Periksa sambil belajar; tidak ada yang diubah otomatis.
+          </p>
+          <div className="mt-3 flex justify-end gap-2">
+            <Button variant="ghost" onClick={() => setPreview(null)}>
+              Ubah
+            </Button>
+            <Button onClick={() => void submit()} disabled={busy}>
+              {busy ? 'Menyimpan…' : preview.mergeInto ? 'Gabungkan' : 'Simpan ke Pustaka'}
+            </Button>
+          </div>
+        </div>
+      ) : (
+        <Button onClick={() => void check()} disabled={busy} className="self-end">
+          {busy ? 'Memeriksa…' : 'Periksa'}
+        </Button>
+      )}
     </div>
   );
 }
@@ -255,6 +305,7 @@ function SyncTab({ onDone }: { onDone: () => void }) {
 
   const cues = useMemo(() => parseSubtitle(deferred), [deferred]);
   const result = useMemo(() => (lesson && cues.length ? alignLines(lesson.lines, cues) : null), [lesson, cues]);
+  const subScript = useMemo(() => (cues.length ? scriptWarning(detectScript(cues.map((c) => c.text).join(''))) : null), [cues]);
   if (!lesson) return null;
 
   const missing = result ? lesson.lines.map((l, i) => ({ l, i })).filter(({ i }) => !result.times[i]) : [];
@@ -329,6 +380,7 @@ function SyncTab({ onDone }: { onDone: () => void }) {
                   kalimat cocok
                   <span className="num text-ink-2"> ({result.coverage}% huruf)</span>
                 </p>
+                {subScript && <p className="mt-1 text-learn-ink">Subtitle: {subScript}</p>}
                 {firstHit && (
                   <p className="mt-1 text-ink-2">
                     Kalimat pertama yang cocok mulai di <span className="num text-ink">{formatClock(firstHit.s)}</span>.

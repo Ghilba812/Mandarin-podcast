@@ -15,6 +15,8 @@ import {
 } from '@/lib/lesson/parse';
 import * as store from '@/lib/db';
 import { summarize, type Backup, type RestoreMode } from '@/lib/backup';
+import type { Span } from '@/lib/timing';
+import type { ImportPreview } from '@/lib/lesson/preview';
 import { getSettings, restoreSettings } from './settings';
 
 /** Kata yang diklik (panel kata). */
@@ -24,7 +26,7 @@ export interface WordPick {
   line: number;
 }
 
-export type Panel = 'library' | 'import' | 'vocab' | null;
+export type Panel = 'library' | 'import' | 'vocab' | 'timing' | null;
 export type ImportTab = 'json' | 'youtube' | 'file' | 'sync';
 
 export interface Toast {
@@ -78,6 +80,8 @@ interface AppState {
   clearScore: (i: number) => void;
   pick: (p: WordPick | null) => void;
   importText: (text: string, link: string, merge: boolean) => Promise<string>;
+  /** Periksa JSON pelajaran tanpa menyimpan (langkah pratinjau impor). */
+  previewText: (text: string, link: string, merge: boolean) => Promise<ImportPreview>;
   /** Baca dan periksa file cadangan (tanpa mengubah data). */
   readBackup: (text: string) => Backup;
   /** Pulihkan cadangan; kembalikan ringkasan hasil. */
@@ -98,6 +102,8 @@ interface AppState {
   toggleTr: (from: number) => void;
   /** Pasang timestamp hasil Sinkronkan dari subtitle ke pelajaran aktif dan simpan. */
   applySync: (times: AlignResult['times']) => Promise<string>;
+  /** Simpan hasil editor timestamp (s/e per kalimat, apa adanya). */
+  saveTimes: (spans: Span[]) => Promise<string>;
   setDrawer: (v: boolean) => void;
   openPanel: (p: Panel, tab?: ImportTab) => void;
   notify: (text: string) => void;
@@ -207,6 +213,14 @@ export const useApp = create<AppState>()((set, get) => ({
 
   pick: (picked) => set({ picked }),
 
+  async previewText(text, link, merge) {
+    const raw = extractJson(text);
+    if (store.isBackup(raw))
+      throw new LessonError('Ini file cadangan, bukan pelajaran. Pulihkan lewat Pustaka › Pulihkan cadangan supaya bisa dilihat dulu.');
+    const [{ normalizeLesson }, { previewDraft }] = await Promise.all([import('@/lib/lesson/validate'), import('@/lib/lesson/preview')]);
+    return previewDraft(normalizeLesson(raw, link), get().lessons, merge);
+  },
+
   async importText(text, link, merge) {
     const raw = extractJson(text);
     if (store.isBackup(raw))
@@ -226,10 +240,6 @@ export const useApp = create<AppState>()((set, get) => ({
       await store.putLesson({ ...draft, id, added: Date.now() });
       msg = `Pelajaran "${draft.title}" ditambahkan: ${draft.lines.length} kalimat.`;
     }
-    const bad = draft.lines.filter((l) => l.bad).length;
-    if (bad) msg += `\n${bad} kalimat pecahan katanya tidak cocok dengan hanzi (ditandai !); tetap bisa dipakai tanpa arti per kata.`;
-    if (draft.source.type !== 'tts' && draft.lines.every((l) => l.s == null))
-      msg += '\nTidak ada timestamp, jadi teks tidak ikut bergerak dengan video.';
     if (/LANJUT\s*$/i.test(text.trim()))
       msg += '\nGemini menulis LANJUT: minta bagian berikutnya lalu impor lagi dengan judul yang sama.';
     await get().loadLibrary();
@@ -348,6 +358,23 @@ export const useApp = create<AppState>()((set, get) => ({
   toggleTr(from) {
     const o = get().openTr;
     set({ openTr: o.includes(from) ? o.filter((x) => x !== from) : [...o, from] });
+  },
+
+  async saveTimes(spans) {
+    const { lesson, lessons, src } = get();
+    if (!lesson) return 'Belum ada pelajaran yang dibuka.';
+    if (lesson.builtin) return 'Pelajaran bawaan tidak bisa diubah. Unduh JSON-nya lalu impor sebagai pelajaran sendiri.';
+    if (spans.length !== lesson.lines.length) return 'Jumlah kalimat berubah sejak editor dibuka. Buka ulang editornya.';
+    const lines = lesson.lines.map((l, i) => ({ ...l, s: spans[i].s, e: spans[i].e }));
+    // Pelajaran TTS yang kini diberi timestamp dari media: catat jenis sumbernya agar timestamp dipakai.
+    const switched = lesson.source.type === 'tts' && src !== 'tts';
+    const source = switched ? { ...lesson.source, type: src } : lesson.source;
+    const next = finishLines({ ...lesson, source, lines });
+    const stored = toStored(next);
+    await store.putLesson(stored);
+    set({ lesson: next, lessons: lessons.map((l) => (l.id === next.id ? stored : l)) });
+    const n = spans.filter((x) => x.s != null).length;
+    return `Timestamp disimpan: ${n} dari ${spans.length} kalimat bertimestamp.${switched ? ` Sumber pelajaran dicatat sebagai ${src === 'youtube' ? 'YouTube' : 'file lokal'}.` : ''}`;
   },
 
   async applySync(times) {

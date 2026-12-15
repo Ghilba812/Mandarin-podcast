@@ -137,6 +137,9 @@ function SyncSettings({ timed }: { timed: boolean }) {
         <Button variant="outline" size="sm" className="mt-3 w-full" onClick={() => useApp.getState().openPanel('import', 'sync')}>
           Sinkronkan dari subtitle…
         </Button>
+        <Button variant="outline" size="sm" className="mt-2 w-full" onClick={() => useApp.getState().openPanel('timing')}>
+          Edit timestamp per kalimat…
+        </Button>
       </PopoverContent>
     </Popover>
   );

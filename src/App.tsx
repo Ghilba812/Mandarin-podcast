@@ -18,6 +18,7 @@ import { WriteView } from '@/components/modes/WriteView';
 const LibrarySheet = lazy(() => import('@/components/LibrarySheet').then((m) => ({ default: m.LibrarySheet })));
 const ImportDialog = lazy(() => import('@/components/ImportDialog').then((m) => ({ default: m.ImportDialog })));
 const VocabDialog = lazy(() => import('@/components/VocabDialog').then((m) => ({ default: m.VocabDialog })));
+const TimingEditor = lazy(() => import('@/components/TimingEditor').then((m) => ({ default: m.TimingEditor })));
 
 export function App() {
   const lesson = useApp((s) => s.lesson);
@@ -70,6 +71,7 @@ export function App() {
         {(panel === 'library' || seen.library) && <LibrarySheet />}
         {(panel === 'import' || seen.import) && <ImportDialog />}
         {(panel === 'vocab' || seen.vocab) && <VocabDialog />}
+        {panel === 'timing' && <TimingEditor />}
       </Suspense>
     </div>
   );
