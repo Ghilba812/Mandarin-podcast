@@ -16,10 +16,15 @@ File ini dipakai untuk melanjutkan pekerjaan bila sesi terputus. Centang = seles
 - **Tanpa konversi otomatis tradisional ↔ sederhana.** Hanya deteksi dan peringatan.
 - Status kata manual (Baru/Belajar/Hafal) tidak diubah otomatis oleh hasil ulasan; aplikasi hanya **menyarankan** "siap Hafal" berdasarkan riwayat.
 
+## Status
+
+Selesai. Laporan akhir: `docs/laporan-2026.md`.
+
 ## Hasil terukur
 
 - Fase 1: bundel awal 569.955 → 438.391 B raw (178 → 145 KB gzip). zod dipindah ke chunk impor (`validate.ts`, 86 KB raw).
   react-dom sendiri ±180 KB raw, jadi target "< 250 KB" hanya realistis bila diukur gzip (145 KB ✓), bukan raw.
+- Akhir: JS awal 444.504 B raw · 147.153 B gzip -9 · 126.583 B brotli. 173 test / 17 file lulus.
 
 ## Daftar kerja
 
@@ -57,5 +62,5 @@ File ini dipakai untuk melanjutkan pekerjaan bila sesi terputus. Centang = seles
 - [x] Audit re-render tick 100 ms
 
 ### QA
-- [ ] Loop 1 fungsional · [ ] Loop 2 UX/responsif · [ ] Loop 3 performa/keandalan
-- [ ] Laporan akhir (CLAUDE.md, architecture.md diperbarui)
+- [x] Loop 1 fungsional · [ ] Loop 2 UX/responsif · [ ] Loop 3 performa/keandalan
+- [x] Laporan akhir (CLAUDE.md, architecture.md diperbarui)

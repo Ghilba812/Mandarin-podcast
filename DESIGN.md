@@ -18,6 +18,21 @@ Acuan rasa: Readlang, Migaku, Linear, Apple Podcasts. Mode permukaan: **Operate 
 | `--ok` | `#15803D` | jawaban benar di mode Tulis |
 | `--bad` | `#D93829` | jawaban salah di mode Tulis |
 
+Token tambahan (2026): `--accent-ink` (teks/ikon merah, kontras ≥ 4,5:1 — `#C4301F` terang, `#F06A55` gelap; `--accent-primary` tetap untuk isian tombol), `--on-accent`, `--bad-bg`, `--learn-bg-hover`, `--inverse-bg/-ink/-ink-2/-accent` (tooltip, toast, kata terpilih), `--scrim`, `--shadow-color` (RGB untuk `rgb(var(--shadow-color)/α)`), `--media-bg`. Kelas Tailwind: `text-accent-ink`, `bg-bad-bg`, `bg-inverse`, `text-inverse-ink`, `text-on-accent`. Jangan menulis warna hex di komponen.
+
+### Tema gelap "Warm Ink Night" (kelas `.dark` di `<html>`)
+
+| Token | Nilai |
+| --- | --- |
+| `--bg-ground` / `--bg-surface` / `--bg-subtle` | `#121110` / `#1B1A18` / `#252320` |
+| `--ink-primary` / `--ink-secondary` | `#ECE9E2` (15,6:1) / `#A39F96` (≥ 5,9:1 di semua permukaan) |
+| `--border-hairline` | `#2E2C28` |
+| `--accent-ink` / `--bad` | `#F06A55` (5,7:1 di surface) |
+| `--ok` | `#5FBF7F` |
+| `--learn-bg` / `--learn-ink` | `#33270F` / `#F5C46B` (9:1) |
+
+Pilihan Terang / Gelap / Sistem ada di popover Tampilan (ikon T di app bar). Skrip kecil di `index.html` memasang kelas sebelum render pertama agar tidak berkedip. Varian Tailwind `dark:` mengikuti kelas, bukan media query.
+
 Aturan: satu aksen per tampilan. Merah hanya untuk hal yang aktif/penting (tombol Putar, mode aktif, progres, CTA). Elevasi dideklarasikan sekali: border hairline **atau** bayangan, tidak keduanya; bayangan hanya untuk lapisan yang mengambang (modal, popover, tooltip, drawer).
 
 ### Status penguasaan kata (gaya Migaku/LingQ)
@@ -46,7 +61,8 @@ Skala: 12 (meta) · 13 (label) · 14 (isi UI) · 16 (judul panel) · 20 (judul p
 - Radius konsentris: **12 px** kartu ruang kerja/modal, **8 px** panel dalam, **6 px** tombol & input; pil penuh untuk lencana kecil.
 - Target sentuh minimal **40 px** (tombol ikon `size-10`).
 - App bar **52 px**, dock **64 px** (desktop).
-- Ruang kerja desktop: kiri **65%** (panggung belajar), kanan **35%** sticky (Media + Inspektur Kata). Di bawah 1024 px kolom kanan menjadi drawer.
+- Ruang kerja desktop: kiri **65%** (panggung belajar), kanan **35%** sticky (Media + Inspektur Kata). Di bawah 1024 px kolom kanan menjadi **bottom sheet** tanpa layar gelap, duduk tepat di atas dock (dock tetap terlihat dan bisa dipakai), maks 72dvh, ditutup dengan ×, Esc, atau geser pegangan ke bawah.
+- Keyboard HP (mode Tulis): `useKeyboard` membaca `visualViewport`; dock turun dan input/hasil digulir ke tampilan.
 
 ## Lapisan (z-index tetap)
 
@@ -54,9 +70,11 @@ Skala: 12 (meta) · 13 (label) · 14 (isi UI) · 16 (judul panel) · 20 (judul p
 
 ## Gerak
 
-- Kurva: `cubic-bezier(0.22, 1, 0.36, 1)` selama **180 ms** (`--ease-out`, `--dur`).
+- Kurva: `cubic-bezier(0.22, 1, 0.36, 1)` selama **180 ms** (`--ease-out`, `--dur`). Pegas ringan `--spring` = `cubic-bezier(0.34, 1.32, 0.64, 1)` hanya untuk pil segmen, flip kartu, dan umpan balik status kata.
 - Tekan tombol: `transform: scale(0.97)`.
-- Hanya `transform` dan `opacity` yang dianimasikan; hormati `prefers-reduced-motion`.
+- Pola gerak (semua CSS, tanpa pustaka animasi): pil segmen meluncur (`.seg-pill-move`), kalimat aktif disorot dan kalimat lain diredupkan ke 50% hanya saat diputar (`.ambient`), buka-tutup arti/catatan dengan `grid-template-rows 0fr → 1fr` (`.reveal`), masuk mode (`.mode-enter`), status kata berubah (`.pop`), kartu hafalan flip 3D + geser (`.flip`).
+- Hanya `transform` dan `opacity` (plus `grid-template-rows` untuk `.reveal`) yang dianimasikan; `prefers-reduced-motion` mematikan semuanya dan meniadakan redup/flip.
+- Pinyin mode Kata Baru: `<rt>` kata Hafal disembunyikan dengan `visibility: hidden` sehingga tinggi baris tidak berubah. Mode Mati sengaja merapatkan baris.
 - Tanpa animasi berdenyut, tanpa teks berpendar, tanpa animasi berulang.
 
 ## Ikon

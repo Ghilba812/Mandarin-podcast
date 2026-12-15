@@ -17,9 +17,11 @@ Subtitle YouTube ─┐
 Transkrip web ────┼─> Gemini / AI Studio (prompt baku) ─> JSON pelajaran
 Audio saja ───────┘                                          │
                                                              v
-   Impor + validasi ─> (Editor sinkron, tahap 4) ─> Pustaka (IndexedDB)
+   Impor: Periksa (validasi + pratinjau) ─> Simpan ─> Pustaka (IndexedDB)
                                                              │
-   Adapter pemutar ─> Mesin sinkron ─> Mode Dengar/Baca/Tulis ─> Bank kata (tahap 3)
+          Sinkronkan dari subtitle / Edit timestamp ─────────┤
+                                                             v
+   Adapter pemutar ─> Mesin sinkron ─> Mode Dengar/Baca/Tulis ─> Bank kata
 ```
 
 ## Komponen
@@ -31,8 +33,18 @@ Audio saja ───────┘                                          │
 | TTS | `src/lib/tts.ts` + loop di `engine.ts` | `speechSynthesis` zh-CN per kalimat |
 | Mesin sinkron | `src/player/engine.ts`, `sync.ts` | pencarian biner `s`; jeda otomatis di `e`; ulang N×; offset global |
 | Sinkronkan dari subtitle | `src/lib/subtitle.ts`, `ImportDialog.tsx` | SRT/VTT/teks panel transkrip YouTube → potongan bertimestamp; huruf subtitle diberi waktu (dibagi rata per potongan); tiap kalimat dicari berurutan dengan LCS di potongan sepanjang kalimat; yang tidak ketemu mempertahankan timestamp lama |
-| Penilaian Tulis | `src/lib/grade.ts` | LCS per karakter → per kata; pinyin tanpa nada, ü = v |
-| Penyimpanan | `src/lib/db.ts` | stores: `lessons`, `media`, `progress`, `vocab`, `mastery` (DB versi 3); cadangan JSON memuat semuanya kecuali media |
+| Penilaian Tulis | `src/lib/grade.ts`, `src/lib/pinyin.ts` | LCS per karakter → per kata; nada dibandingkan per suku kata (LCS suku kata). Mode biasa: nada hanya umpan balik. Wajib Nada: skor × (1 − suku kata salah nada / jumlah suku kata); tanpa nada = semua salah |
+| Pinyin | `src/lib/pinyin.ts` | tabel ±400 suku kata, pemecahan jumlah suku kata paling sedikit (DP); nada diakritik atau angka (5/0 = netral), ü/v/u:, erhua |
+| Sandhi | `src/lib/sandhi.ts` | petunjuk 3-3, 一, 不 di Inspektur Kata; hanya petunjuk, data tidak diubah |
+| Antrean ulang | `stats.retryQueue` | kalimat sudah dicoba dengan skor < 80, terendah dulu |
+| Hari ini | `src/lib/today.ts`, `TodayPanel.tsx` | ulasan jatuh tempo → antrean dikte → lanjutkan pelajaran → siap Hafal → cadangan (maks 4) |
+| Editor timestamp | `src/lib/timing.ts`, `TimingEditor.tsx` | tap-to-sync, ±0,1, isi dari waktu pemutar, undo/redo; akhir ≤ awal memblokir simpan, tumpang tindih/mundur hanya peringatan; engine berhenti mengatur kalimat selama editor terbuka (`engine.editing`) |
+| Pratinjau impor | `src/lib/lesson/preview.ts` | jumlah, timestamp, kalimat rusak, tanpa arti/pinyin, aksara; tidak menyimpan apa pun |
+| Deteksi aksara | `src/lib/script.ts` | daftar karakter khas sederhana/tradisional; hanya peringatan, tidak pernah konversi |
+| Penyimpanan | `src/lib/db.ts`, `src/lib/backup.ts` | stores: `lessons`, `media`, `progress`, `vocab`, `mastery` (DB versi 3, upgrade idempoten, diuji dengan fake-indexeddb). Cadangan v2: pelajaran, progres, kosakata, status kata, pengaturan — **tanpa media**. Pulihkan: pratinjau → Gabungkan/Ganti semua dalam satu transaksi; data rusak dilewati dan dihitung |
+| Penyimpanan persisten | `BackupPanel.tsx` | `navigator.storage.estimate()` + `persist()` atas permintaan pengguna; pengingat cadangan bila > 7 hari |
+| Media Session | `src/player/mediaSession.ts` | kalimat + judul di notifikasi, putar/jeda/kalimat sebelum/berikut; YouTube di layar kunci tidak dijamin |
+| PWA | `sw/sw.js` (dibuat per build oleh plugin di `vite.config.ts`), `src/pwa.ts`, `public/manifest.webmanifest` | shell offline (navigasi jaringan dulu), `/assets` cache dulu, font di cache terpisah; tidak pernah meng-cache media atau domain lain; versi baru → toast "Muat ulang" |
 | Bank kata | `src/lib/vocab.ts`, `VocabDialog.tsx` | satu entri per hanzi + kalimat/detik asal; Leitner 1/3/7/14/30 hari; CSV (BOM UTF-8) |
 | Status kata | `src/lib/mastery.ts` | Baru / Belajar / Hafal per hanzi; yang tidak tercatat = Baru; disimpan ke Bank Kata → Belajar |
 | Kartu transkrip | `src/lib/lesson/blocks.ts`, `modes/ReadView.tsx` | per kalimat, atau per paragraf dengan field `group` |
@@ -41,9 +53,9 @@ Audio saja ───────┘                                          │
 
 | Mode | Perilaku |
 | --- | --- |
-| Dengar | Panggung tengah: satu kalimat besar (+ kalimat sebelum/sesudah samar), arti bisa dibuka; ulang 1×/2×/3×, jeda 0–5 dtk, bacakan arti (TTS), lanjut otomatis ke pelajaran berikutnya |
+| Dengar | Panggung tengah: satu kalimat besar (+ kalimat sebelum/sesudah samar), arti bisa dibuka; ulang 1×/2×/3×, jeda 0–5 dtk, shadowing (jeda 1,2× panjang kalimat, tanpa penilaian lafal), bacakan arti (TTS), lanjut otomatis ke pelajaran berikutnya |
 | Baca | Transkrip per kalimat / per paragraf; hover kata → arti; klik kata → Inspektur Kata; ▶ MM:SS, Dengar, Arti per blok; Semua Arti global |
-| Tulis | Dikte satu kalimat, berhenti otomatis di `e`; ketik pinyin (tanpa nada, ü = v) atau hanzi; diff per huruf hijau/merah; akurasi sesi + jumlah kalimat ≥ 80% |
+| Tulis | Dikte satu kalimat, berhenti otomatis di `e`; ketik pinyin (nada opsional: mā atau ma1; ü = v) atau hanzi; diff per huruf hijau/merah + umpan balik nada; Wajib Nada; antrean "Ulangi yang lemah"; akurasi sesi + jumlah kalimat ≥ 80% |
 
 ## Tata letak
 
@@ -51,16 +63,19 @@ Kontrak visual ada di `DESIGN.md` (token warna, tipografi, jarak, gerak, aturan 
 
 - **App bar 52 px** (`AppBar.tsx`): Pustaka, judul pelajaran, pil progres · Dengar | Baca | Tulis · Pinyin Mati / Kata Baru / Semua, Kosakata (badge jatuh tempo), + Impor. Di HP, mode pindah ke baris kedua dan pinyin ke popover.
 - **Ruang kerja ≥ 1024 px**: dua kolom 65/35. Kiri = mode aktif. Kanan sticky (`Companion.tsx`) = Media 16:9 (`MediaPanel.tsx`, bisa "Audio saja") + Inspektur Kata (`Inspector.tsx`: hanzi, pinyin, arti, kalimat asal, Lafalkan, status 3 tingkat, Simpan ke Bank Kata).
-- **< 1024 px**: kolom kanan jadi drawer dari kanan; terbuka sendiri saat kata diketuk. Drawer selalu terpasang agar pemutar tidak berhenti.
+- **< 1024 px**: kolom kanan jadi bottom sheet di atas dock (tanpa layar gelap); terbuka sendiri saat kata diketuk. Selalu terpasang agar pemutar tidak berhenti.
 - **Pemutar tidak pernah menutupi teks.** Saat disembunyikan, elemen pemutar tetap terpasang (1 px, `.media-mount.collapsed`) supaya suara jalan.
 - **Dock bawah** (`Dock.tsx`): sumber YouTube / Lokal / AI, −5 · Putar · +5 (Suara AI: kalimat sebelum/berikut), timeline (detik, atau nomor kalimat untuk Suara AI), kecepatan 0.75–1.25, Loop Kalimat, Auto-Scroll. Link YouTube dan file lokal dipasang lewat dialog Impor. Tingginya diterbitkan sebagai `--dock-h`.
-- **Panel**: Pustaka (sheet kiri), Impor (dialog: JSON, YouTube, file), Bank Kata (dialog: Ulasan Hari Ini, Semua Kosakata). Semuanya dibuka lewat `openPanel` di store.
+- **Panel**: Pustaka (sheet kiri: Hari ini, pelajaran, cadangan & penyimpanan), Impor (dialog: JSON, YouTube, file, Sinkronkan), Bank Kata (dialog: Ulasan Hari Ini, Semua Kosakata), Edit timestamp. Semuanya dibuka lewat `openPanel` dan dimuat saat pertama dibuka (`lazy`). Mode Dengar/Tulis juga dimuat saat dibutuhkan.
+- **Rendering**: tick engine 100 ms hanya menulis store bila kalimat atau status putar berubah; satu-satunya komponen yang diperbarui berkala adalah timeline dock (250 ms) dan editor timestamp saat terbuka.
 - **Pintasan**: Spasi, ←/→, R, T (arti kalimat aktif), 1/2/3 (status kata), S (simpan kata), Esc. Mati saat mengetik atau saat dialog terbuka.
 
 ## Batasan
 
 - Transkrip YouTube tidak bisa diambil otomatis dari browser (CORS, dan API resmi hanya untuk pemilik video) → salin dari panel "Tampilkan transkrip" lalu pakai Impor › Sinkronkan.
-- Subtitle aksara tradisional tidak cocok dengan pelajaran beraksara sederhana.
+- Subtitle aksara tradisional tidak cocok dengan pelajaran beraksara sederhana (sekarang diperingatkan; tidak dikonversi).
+- Tanpa tokenizer/kamus (Jieba, CC-CEDICT): pecahan kata dan arti dari AI; dikoreksi lewat JSON.
+- Petunjuk sandhi memakai aturan buku pelajaran; 一 sebagai angka/urutan tidak terdeteksi.
 - Pengaturan hanya berlaku di mode tempat ia terlihat (`effective()` di `player/sync.ts`): ulang/jeda/bacakan arti di Dengar, berhenti tiap kalimat di Baca.
 - Video yang mematikan embed (error 101/150) → unduh audio, pakai `source.type: "file"`.
 - Di HP, YouTube berhenti saat layar terkunci; file audio lebih andal untuk mode Dengar.

@@ -1,4 +1,4 @@
-import { BookMarked, Library, Moon, PanelRight, Plus, Sun, Type } from 'lucide-react';
+import { BookMarked, Library, PanelRight, Plus, Type } from 'lucide-react';
 import type { Mode } from '@/lib/types';
 import { PINYIN_MODES, type PinyinMode } from '@/lib/mastery';
 import { completion, pct } from '@/lib/stats';
@@ -69,28 +69,29 @@ export function AppBar() {
           </div>
           <Popover>
             <PopoverTrigger asChild>
-              <Button variant="ghost" size="icon" className="xl:hidden" aria-label="Pengaturan pinyin">
+              <Button variant="ghost" size="icon" aria-label="Tampilan: pinyin dan tema">
                 <Type />
               </Button>
             </PopoverTrigger>
             <PopoverContent align="end" className="w-auto p-3">
-              <div className="mb-2 text-xs font-semibold text-ink-2">Pinyin</div>
+              <div className="mb-2 text-xs font-semibold text-ink-2 xl:hidden">Pinyin</div>
               <Segmented
                 label="Pinyin"
                 size="sm"
                 value={pinyin}
                 onChange={(v: PinyinMode) => update({ pinyin: v })}
                 options={PINYIN_MODES.map((p) => ({ value: p.id, label: p.label }))}
+                className="xl:hidden"
               />
+              <ThemeChoice />
             </PopoverContent>
           </Popover>
-          <ThemeButton />
           <Button variant="outline" size="sm" className="h-10" onClick={() => open('vocab')} aria-label={`Kosakata, ${due} jatuh tempo hari ini`}>
             <BookMarked />
             <span className="hidden sm:inline">Kosakata</span>
             <span
               className={
-                'num min-w-5 rounded-full px-1.5 text-[11px] leading-5 ' + (due ? 'bg-vermilion text-white' : 'bg-subtle text-ink-2')
+                'num min-w-5 rounded-full px-1.5 text-[11px] leading-5 ' + (due ? 'bg-vermilion text-on-accent' : 'bg-subtle text-ink-2')
               }
             >
               {due}
@@ -127,21 +128,13 @@ const THEMES: { value: Theme; label: string }[] = [
 ];
 
 /** Pilihan tema: Terang, Gelap (Warm Ink Night), atau ikut sistem. */
-function ThemeButton() {
+function ThemeChoice() {
   const theme = useSettings((s) => s.theme);
   const update = useSettings((s) => s.update);
   return (
-    <Popover>
-      <PopoverTrigger asChild>
-        <Button variant="ghost" size="icon" aria-label="Tema tampilan">
-          <Sun className="dark:hidden" />
-          <Moon className="hidden dark:block" />
-        </Button>
-      </PopoverTrigger>
-      <PopoverContent align="end" className="w-auto p-3">
-        <div className="mb-2 text-xs font-semibold text-ink-2">Tema</div>
-        <Segmented label="Tema" size="sm" value={theme} onChange={(v: Theme) => update({ theme: v })} options={THEMES} />
-      </PopoverContent>
-    </Popover>
+    <>
+      <div className="mt-3 mb-2 text-xs font-semibold text-ink-2 xl:mt-0">Tema</div>
+      <Segmented label="Tema" size="sm" value={theme} onChange={(v: Theme) => update({ theme: v })} options={THEMES} />
+    </>
   );
 }
